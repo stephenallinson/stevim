@@ -10,11 +10,11 @@ require("blink.cmp").setup({
 	keymap = { preset = "default" },
 	sources = { default = { "lsp", "path", "buffer" } },
 	completion = {
-		menu = { border = "rounded", draw = { treesitter = { "lsp" } } },
-		documentation = { auto_show = true, auto_show_delay_ms = 200, window = { border = "rounded" } },
+		menu = { draw = { treesitter = { "lsp" } } },
+		documentation = { auto_show = true, auto_show_delay_ms = 200 },
 		ghost_text = { enabled = false },
 	},
-	signature = { enabled = true, window = { border = "rounded" } },
+	signature = { enabled = true },
 	-- Command line: menu pops up for : commands (not / searches), with ghost text
 	cmdline = {
 		keymap = { preset = "cmdline", ["<Left>"] = false, ["<Right>"] = false },

@@ -15,6 +15,7 @@ Settled. Revisit one only if Stephen raises it.
 | Updates | Monthly, done on purpose: `vim.pack.update()`, review the lockfile diff, commit. | Each update is a commit we can revert. |
 | Plugin rule | A plugin goes in only after Stephen misses it. | Keeps the config small and the effort low. |
 | Defaults first | When Neovim has a built-in (keymap, feature), use it over LazyVim habits. Recommend it even if it means relearning. | Built-ins work in any Neovim, cost no config and can't break. Stephen asked for this explicitly (2026-11-30). |
+| Borders | `vim.o.winborder = "rounded"` (in `options.lua`) is the only place a border is set. Plugins inherit it; any plugin that ignores it gets `border = vim.o.winborder`. Check this for every plugin we add. | Stephen wants all borders consistent. Neovim floats, mason and blink already default to `winborder` (checked in their source). |
 | LSP keymaps | Neovim defaults (`grr`, `grn`, `gra`, `gri`, `grt`, `gO`, `K`) plus `gd` = definition | Follows *Defaults first*. Plain `gd` (Vim's local declaration) is useless once an LSP is attached. |
 | LSP stack | mason + mason-tool-installer + nvim-lspconfig, servers listed in `vim.lsp.enable()`. No mason-lspconfig. | Since Neovim 0.11, mason-lspconfig only translates names and auto-enables servers (its README). An explicit list is clearer. |
 | Side-by-side | `NVIM_APPNAME=stevim`, fish alias `sv`, `~/.config/stevim` symlinked to this repo | Separate config, data, state and cache dirs, so LazyVim is untouched. `vim.pack`'s plugin dir and lockfile follow `stdpath()`. |
