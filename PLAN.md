@@ -1,0 +1,89 @@
+# stevim rebuild plan
+
+Rebuilding Stephen's own Neovim config to replace LazyVim. LazyVim stays the daily
+driver until the switchover in Phase 6.
+
+## Decisions
+
+Settled. Revisit one only if Stephen raises it.
+
+| Decision | Choice | Why |
+|---|---|---|
+| Plugin manager | `vim.pack` (built in, Neovim 0.12) | Built into Neovim, so it won't be abandoned. Kickstart moved to it. Has a lockfile. Doesn't lazy-load. |
+| Picker | `snacks.picker` | We already depend on snacks. Replaces telescope and its 7 extensions. Snacks has had no commits since 2026-05-25 (Folke is working on other things), so keymaps go through our own wrappers and switching to fzf-lua stays a one-file change. |
+| Pinning | `nvim-pack-lock.json` in git. No update checker, no auto-updating tools. | Same rule as the homelab: nothing updates itself. |
+| Updates | Monthly, done on purpose: `vim.pack.update()`, review the lockfile diff, commit. | Each update is a commit we can revert. |
+| Plugin rule | A plugin goes in only after Stephen misses it. | Keeps the config small and the effort low. |
+| Side-by-side | `NVIM_APPNAME=stevim`, fish alias `sv`, `~/.config/stevim` symlinked to this repo | Separate config, data, state and cache dirs, so LazyVim is untouched. `vim.pack`'s plugin dir and lockfile follow `stdpath()`. |
+
+References: [kickstart.nvim](https://github.com/nvim-lua/kickstart.nvim) (main reference,
+uses vim.pack), [MiniMax](https://github.com/nvim-mini/MiniMax) (vim.pack idioms from
+its author), LazyVim source (glue and keymaps Stephen is used to). The old config lives
+at tag `archive/lazy` (created in Phase 0) and `~/.config/nvim`.
+
+## Phases
+
+One to three short sessions per phase. Every session ends with `sv` booting cleanly and a commit.
+
+- [x] **0. Interview and setup**
+  - [x] MVP interview: walk through `~/.config/nvim` with Stephen and record his priorities under *MVP* below.
+  - [x] Tag the current `main` as `archive/lazy`, then clear `main` down to `PLAN.md`, `CLAUDE.md`, `.gitignore`.
+  - [x] Symlink `~/.config/stevim` to this repo.
+  - [x] Add a headless smoke test (`scripts/smoke`) that fails on any startup error or message.
+  - Done when: `sv` opens an empty config without errors, and the smoke test passes.
+- [ ] **1. Foundation**: options, keymaps and autocmds (drop anything that's now a Neovim default or duplicated), plus the colorscheme. Done when Stephen can edit a file in `sv` without missing anything basic.
+- [ ] **2. Code editing**: treesitter (`main` branch), LSP (`vim.lsp.config` plus mason), completion, conform, nvim-lint. Done when Python, Go, Lua, Bash and compose files get diagnostics, completion and format-on-save.
+- [ ] **3. Navigation**: snacks.picker (through our wrappers), oil, harpoon, which-key.
+- [ ] **4. UI**: statusline, gitsigns, notifications (noice vs `ui2`), dashboard if wanted.
+- [ ] **5. Writing**: markdown, render-markdown, obsidian, spell.
+- [ ] **6. Switchover**: `sv` becomes `~/.config/nvim`, decide how yadm fits, retire LazyVim.
+
+## MVP
+
+_Filled in by the Phase 0 interview: what has to work before Stephen uses `sv` daily._
+
+**Core editing (round 1, 2026-11-30)**
+- Leader layout: follow LazyVim's groups for what Stephen uses. Stevim's word-under-cursor replace moves into the `<leader>s` group.
+- Surround (mini.surround: add/delete/replace brackets and quotes): Stephen forgets these keys. Give it one prefix with which-key labels, kept away from flash's `s`.
+- Windows: `<C-h/j/k/l>` through vim-tmux-navigator (still on tmux; may move to Rex once there's a Linux client). Quickfix: built-in `]q`/`[q` unless Stephen picks `<C-n>`/`<C-p>`.
+- Keep every stevim core remap: `U` redo, `<C-a>` select all, `j`/`k` → `gj`/`gk`, `<C-c>` Esc, Backspace / S-Backspace to switch buffers, F10/F11 indent, `Q` off, visual `p` keeps the register.
+- `clipboard=unnamedplus`, drop the `<leader>y`/`<leader>Y` maps, `hlsearch` off.
+
+**Code editing (round 2)**
+- MVP languages: Python, Go, Lua, Bash/fish, Docker/compose/YAML/TOML. PowerShell and web (JS/TS/HTML/CSS) come later.
+- Format on save stays on, with buffer and global toggles (LazyVim's `<leader>uf`/`<leader>uF`).
+- Completion: blink.cmp with Stephen's current keymaps. No snippet libraries (he has never used them). LSP placeholders expand quietly, with no keymaps dedicated to them.
+- Tools come from Mason with auto-update off. Updates happen during the monthly update.
+
+**Navigation and UI (round 3)**
+- Explorer: oil only, floating on `<leader>e`, with `-` for the parent directory. No tree.
+- Switching files: harpoon and buffer_manager. No tab/buffer line, no flash, so `s` belongs to mini.surround (`sa`/`sd`/`sr`).
+- UI: lualine, which-key, breadcrumbs (navic), fancy messages (try `ui2` before noice), start dashboard, gitsigns.
+- Tools: undotree, trouble, todo-comments. Lazygit and zen/no-neck-pain are out.
+
+**Writing and extras (round 4)**
+- Markdown: render-markdown, obsidian commands, auto-save on BufLeave/FocusLost.
+- Spell check: Stephen finds Vim's spell checker too strict (it flags every non-dictionary word). Turn it off by default and add a toggle (`<leader>us`). Look for something better after the MVP.
+- Colorscheme: keep the current look, but own it. No existing Flexoki theme has been good enough. Phase 1 approach: dump the highlight groups from the running LazyVim config and write them out as a flat `colors/` file in this repo, keeping only the groups for plugins we use. That gives the same look without the tokyonight engine or its derived-palette workarounds.
+- Keep cloak and sessions (persistence). Drop project.nvim, screenkey/showkeys, pomo, tabby/bufferline, telescope and its extensions, nvim-snippets/friendly-snippets, lazygit.nvim.
+- Debugging and testing (dap, neotest): dropped entirely. Stephen never uses them in Neovim.
+
+## Open checks
+
+Verify against primary sources when the relevant phase starts. Never assume.
+
+- Does nvim-treesitter `main` need the `tree-sitter` CLI? What replaces the old `<Enter>` incremental selection?
+- Does blink.cmp under vim.pack need a version range to get its prebuilt binary?
+- What did mason-lspconfig v2 change?
+- Colorscheme export: will a highlight dump from the running LazyVim config (see *MVP*) catch the groups that are set lazily, e.g. by plugins loaded on demand?
+- Blink: which settings expand LSP placeholders without any snippet keymaps?
+- Does snacks.picker cover what the telescope undo, neoclip and media_files extensions did?
+- `ui2` vs noice.
+
+## Session log
+
+Newest first. One or two lines: what was done, and what's next.
+
+- 2026-11-30: Phase 0 done. Old config tagged `archive/lazy` (tag is local; not pushed). `main` cleared, symlink in place, `scripts/smoke` checked passing on a clean config and failing on an error or a message. Next: Phase 1, starting with options/keymaps/autocmds.
+- 2026-11-30: MVP interview done (4 rounds, recorded under *MVP*). Dropped Phase 6 (dap/neotest). Next: rest of Phase 0 (archive tag, clear `main`, symlink, smoke test).
+- 2026-11-30: Reviewed both configs and researched the landscape. Settled the decisions above.

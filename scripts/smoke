@@ -1,0 +1,27 @@
+#!/usr/bin/env bash
+# Headless startup check for stevim.
+# Starts the config through NVIM_APPNAME=stevim and fails if startup prints anything:
+# errors, warnings, or messages. Pass files to open them too (e.g. to test ftplugins).
+set -uo pipefail
+
+if [[ ! -e "$HOME/.config/stevim/init.lua" ]]; then
+	echo "smoke: ~/.config/stevim/init.lua not found (symlink ~/.config/stevim -> this repo)" >&2
+	exit 2
+fi
+
+check='lua
+local msgs = vim.trim(vim.api.nvim_exec2("messages", { output = true }).output)
+if msgs ~= "" or vim.v.errmsg ~= "" then
+	io.stderr:write("messages:\n" .. msgs .. "\nv:errmsg: " .. vim.v.errmsg .. "\n")
+	vim.cmd("cquit 1")
+end'
+
+out=$(NVIM_APPNAME=stevim nvim --headless "$@" "+$check" +qall 2>&1)
+status=$?
+
+if [[ $status -ne 0 || -n "$out" ]]; then
+	echo "smoke: FAIL (exit $status)" >&2
+	[[ -n "$out" ]] && printf '%s\n' "$out" >&2
+	exit 1
+fi
+echo "smoke: ok"
