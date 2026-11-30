@@ -22,18 +22,7 @@ require("dropbar").setup({
 	},
 	sources = {
 		path = {
-			-- Relative to the working directory; files elsewhere in home start after ~
-			-- (.config > qtile > config.py) instead of home > stephen > ...
-			relative_to = function(buf, win)
-				local ok, cwd = pcall(vim.fn.getcwd, win)
-				cwd = ok and cwd or vim.fn.getcwd()
-				local file = vim.api.nvim_buf_get_name(buf)
-				if file == "" or vim.startswith(file, cwd .. "/") then
-					return cwd
-				end
-				local home = vim.env.HOME
-				return vim.startswith(file, home .. "/") and home or "/"
-			end,
+			max_depth = 2, -- parent folder and file: qtile > config.py
 		},
 		treesitter = {
 			-- Scopes only. The defaults also include values (arrays, numbers, calls...),
