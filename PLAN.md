@@ -32,7 +32,7 @@ One to three short sessions per phase. Every session ends with `sv` booting clea
   - [x] Add a headless smoke test (`scripts/smoke`) that fails on any startup error or message.
   - Done when: `sv` opens an empty config without errors, and the smoke test passes.
 - [ ] **1. Foundation**: options, keymaps and autocmds (drop anything that's now a Neovim default or duplicated), plus the colorscheme. Done when Stephen can edit a file in `sv` without missing anything basic.
-- [ ] **2. Code editing**: treesitter (`main` branch), LSP (`vim.lsp.config` plus mason), completion, conform, nvim-lint. Done when Python, Go, Lua, Bash and compose files get diagnostics, completion and format-on-save.
+- [ ] **2. Code editing**: treesitter (`main` branch), LSP (`vim.lsp.config` plus mason), completion, conform, nvim-lint. Done when Python, Go, Lua, Bash and compose files get diagnostics, completion and format-on-save, and the final colour of every character in `~/.config/qtile/config.py` (treesitter + LSP semantic tokens) matches LazyVim's. Stephen saw a mismatch on this file before treesitter and LSP were in.
 - [ ] **3. Navigation**: snacks.picker (through our wrappers), oil, harpoon, which-key.
 - [ ] **4. UI**: statusline, gitsigns, notifications (noice vs `ui2`), dashboard if wanted.
 - [ ] **5. Writing**: markdown, render-markdown, obsidian, spell.
