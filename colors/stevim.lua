@@ -98,7 +98,7 @@ local groups = {
 	SpellLocal = { sp = p.dark_cyan, undercurl = true },
 	SpellRare = { sp = p.dark_purple, undercurl = true },
 	Statement = { fg = p.purple },
-	StatusLine = { fg = p.fg, bg = p.bg2 },
+	StatusLine = { fg = p.fg, bg = p.bg1 },
 	StatusLineNC = { fg = p.grey, bg = p.bg1 },
 	String = { fg = p.green },
 	Substitute = { fg = p.black, bg = p.red },
@@ -554,6 +554,21 @@ local groups = {
 	MiniIconsRed = { fg = p.red },
 	MiniIconsYellow = { fg = p.yellow },
 	MiniSurround = { fg = p.black, bg = p.orange },
+
+	-- statusline (lua/config/statusline.lua); mode colours as in LazyVim's lualine
+	StlModeNormal = { fg = p.bg0, bg = p.green, bold = true },
+	StlModeInsert = { fg = p.bg0, bg = p.blue, bold = true },
+	StlModeVisual = { fg = p.bg0, bg = p.purple, bold = true },
+	StlModeReplace = { fg = p.bg0, bg = p.red, bold = true },
+	StlModeCommand = { fg = p.bg0, bg = p.yellow, bold = true },
+	StlModeTerminal = { fg = p.bg0, bg = p.cyan, bold = true },
+	StlB = { fg = p.fg, bg = p.bg3 },
+	Added = { fg = p.green },
+	Changed = { fg = p.blue },
+	Removed = { fg = p.red },
+	StlRecording = { fg = p.red, bold = true },
+	StlNotice = { fg = p.yellow },
+	StlProgress = { fg = p.light_grey },
 
 	-- which-key
 	WhichKey = { fg = p.red },

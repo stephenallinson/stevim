@@ -48,3 +48,6 @@ vim.keymap.set("n", "<leader>uF", function()
 	vim.b.autoformat = not autoformat_enabled(0)
 	vim.notify("Format on save (buffer): " .. (vim.b.autoformat and "on" or "off"))
 end, { desc = "Toggle format on save (buffer)" })
+
+-- The statusline reads this to show "fmt off".
+return { autoformat_enabled = autoformat_enabled }

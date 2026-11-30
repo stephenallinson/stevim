@@ -1,0 +1,144 @@
+-- Statusline: hand-written, one global line (laststatus=3). The file path and breadcrumbs
+-- live in each window's winbar (dropbar), so this line is for mode, git, diagnostics and
+-- anything unusual about the buffer or the config.
+--
+--  NORMAL │  main +3 ~1 -2 │  2  1      REC @q  fmt off  spell  latin1  pyright 40%  │ 42:7 │ 63%
+--
+-- Exceptions only appear when they apply. Colours: Stl* groups in colors/stevim.lua.
+local M = {}
+
+local modes = {
+	n = { "NORMAL", "Normal" },
+	no = { "O-PENDING", "Normal" },
+	v = { "VISUAL", "Visual" },
+	V = { "V-LINE", "Visual" },
+	["\22"] = { "V-BLOCK", "Visual" },
+	s = { "SELECT", "Visual" },
+	S = { "S-LINE", "Visual" },
+	["\19"] = { "S-BLOCK", "Visual" },
+	i = { "INSERT", "Insert" },
+	R = { "REPLACE", "Replace" },
+	c = { "COMMAND", "Command" },
+	r = { "PROMPT", "Command" },
+	["!"] = { "SHELL", "Terminal" },
+	t = { "TERMINAL", "Terminal" },
+}
+
+local function mode()
+	local m = vim.api.nvim_get_mode().mode
+	local entry = modes[m] or modes[m:sub(1, 2)] or modes[m:sub(1, 1)] or { m, "Normal" }
+	return entry[1], "%#StlMode" .. entry[2] .. "#"
+end
+
+local function esc(s)
+	return (s:gsub("%%", "%%%%"))
+end
+
+-- Branch and diff counts, from gitsigns' buffer variables (empty until gitsigns is in).
+local function git()
+	local head = vim.b.gitsigns_head
+	if not head or head == "" then
+		return ""
+	end
+	local out = { "\u{e725} " .. esc(head) }
+	local d = vim.b.gitsigns_status_dict or {}
+	for _, part in ipairs({ { "added", "+", "Added" }, { "changed", "~", "Changed" }, { "removed", "-", "Removed" } }) do
+		local n = d[part[1]]
+		if n and n > 0 then
+			out[#out + 1] = "%#" .. part[3] .. "#" .. part[2] .. n .. "%#StlB#"
+		end
+	end
+	return table.concat(out, " ")
+end
+
+-- Error/warning/info/hint counts, using the same icons as the sign column.
+local function diagnostics()
+	local counts = vim.diagnostic.count(0)
+	local signs = vim.diagnostic.config().signs
+	signs = type(signs) == "table" and signs.text or {}
+	local names = { "Error", "Warn", "Info", "Hint" }
+	local out = {}
+	for sev = 1, 4 do
+		if counts[sev] then
+			out[#out + 1] = ("%%#Diagnostic%s#%s %d"):format(
+				names[sev],
+				signs[sev] or names[sev]:sub(1, 1),
+				counts[sev]
+			)
+		end
+	end
+	return #out > 0 and table.concat(out, " ") .. "%#StatusLine#" or ""
+end
+
+-- LSP progress: latest report per client, cleared when the server says it's done.
+local progress = {}
+vim.api.nvim_create_autocmd("LspProgress", {
+	group = vim.api.nvim_create_augroup("stevim_statusline_lsp", { clear = true }),
+	callback = function(ev)
+		local value = ev.data.params.value
+		local client = vim.lsp.get_client_by_id(ev.data.client_id)
+		if not client or type(value) ~= "table" then
+			return
+		end
+		progress[client.name] = value.kind ~= "end" and (value.percentage or 0) or nil
+		vim.cmd.redrawstatus()
+	end,
+})
+
+-- Things worth noticing because they're not the usual state.
+local function exceptions()
+	local out = {}
+	local reg = vim.fn.reg_recording()
+	if reg ~= "" then
+		out[#out + 1] = "%#StlRecording#REC @" .. reg .. "%#StatusLine#"
+	end
+	local fmt = package.loaded["plugins.formatting"]
+	if type(fmt) == "table" and not fmt.autoformat_enabled(0) then
+		out[#out + 1] = "%#StlNotice#fmt off%#StatusLine#"
+	end
+	if vim.wo.spell then
+		out[#out + 1] = "spell"
+	end
+	local enc = vim.bo.fileencoding
+	if enc ~= "" and enc ~= "utf-8" then
+		out[#out + 1] = "%#StlNotice#" .. enc .. "%#StatusLine#"
+	end
+	if vim.bo.fileformat ~= "unix" then
+		out[#out + 1] = "%#StlNotice#" .. vim.bo.fileformat .. "%#StatusLine#"
+	end
+	if vim.bo.busy > 0 then
+		out[#out + 1] = "◐"
+	end
+	for name, pct in pairs(progress) do
+		out[#out + 1] = "%#StlProgress#" .. name .. " " .. pct .. "%%%#StatusLine#"
+	end
+	return table.concat(out, "  ")
+end
+
+function M.render()
+	local name, mode_hl = mode()
+	local left = { mode_hl, " ", name, " " }
+	local g = git()
+	left[#left + 1] = "%#StlB#" .. (g ~= "" and " " .. g .. " " or "")
+	left[#left + 1] = "%#StatusLine# " .. diagnostics()
+	local right = {
+		exceptions(),
+		" %{% v:lua.require('vim._core.util').term_exitcode() %}",
+		"%#StlB# %l:%v ",
+		mode_hl .. " %P ",
+	}
+	return table.concat(left) .. "%=" .. table.concat(right)
+end
+
+vim.o.laststatus = 3
+vim.o.statusline = "%!v:lua.require'config.statusline'.render()"
+
+-- Redraw on changes the statusline doesn't otherwise notice.
+vim.api.nvim_create_autocmd({ "ModeChanged", "RecordingEnter", "RecordingLeave" }, {
+	group = vim.api.nvim_create_augroup("stevim_statusline", { clear = true }),
+	callback = function()
+		vim.schedule(vim.cmd.redrawstatus) -- reg_recording() updates after RecordingLeave
+	end,
+})
+
+return M
