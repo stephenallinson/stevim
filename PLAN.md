@@ -14,6 +14,9 @@ Settled. Revisit one only if Stephen raises it.
 | Pinning | `nvim-pack-lock.json` in git. No update checker, no auto-updating tools. | Same rule as the homelab: nothing updates itself. |
 | Updates | Monthly, done on purpose: `vim.pack.update()`, review the lockfile diff, commit. | Each update is a commit we can revert. |
 | Plugin rule | A plugin goes in only after Stephen misses it. | Keeps the config small and the effort low. |
+| Defaults first | When Neovim has a built-in (keymap, feature), use it over LazyVim habits. Recommend it even if it means relearning. | Built-ins work in any Neovim, cost no config and can't break. Stephen asked for this explicitly (2026-11-30). |
+| LSP keymaps | Neovim defaults (`grr`, `grn`, `gra`, `gri`, `grt`, `gO`, `K`) plus `gd` = definition | Follows *Defaults first*. Plain `gd` (Vim's local declaration) is useless once an LSP is attached. |
+| LSP stack | mason + mason-tool-installer + nvim-lspconfig, servers listed in `vim.lsp.enable()`. No mason-lspconfig. | Since Neovim 0.11, mason-lspconfig only translates names and auto-enables servers (its README). An explicit list is clearer. |
 | Side-by-side | `NVIM_APPNAME=stevim`, fish alias `sv`, `~/.config/stevim` symlinked to this repo | Separate config, data, state and cache dirs, so LazyVim is untouched. `vim.pack`'s plugin dir and lockfile follow `stdpath()`. |
 
 References: [kickstart.nvim](https://github.com/nvim-lua/kickstart.nvim) (main reference,
@@ -73,7 +76,6 @@ _Filled in by the Phase 0 interview: what has to work before Stephen uses `sv` d
 Verify against primary sources when the relevant phase starts. Never assume.
 
 - Does blink.cmp under vim.pack need a version range to get its prebuilt binary?
-- What did mason-lspconfig v2 change?
 - Blink: which settings expand LSP placeholders without any snippet keymaps?
 - Does snacks.picker cover what the telescope undo, neoclip and media_files extensions did?
 - `ui2` vs noice.
@@ -82,6 +84,7 @@ Verify against primary sources when the relevant phase starts. Never assume.
 
 Newest first. One or two lines: what was done, and what's next.
 
+- 2026-11-30: Phase 2 step 2: LSP (`lua/plugins/lsp.lua`). 8 servers and 10 formatters/linters through Mason (installed in 23 s). Diagnostics styled like LazyVim. Ruff's hover is off (pyright's is used). Checked: every server attaches to a real file (python, go, lua, sh, compose, dockerfile, toml). Per-character colours match LazyVim: `qtile/config.py` has 0 differences (pyright sends no semantic tokens in either config), and two Lua files have 0 differences once LazyVim's `vim` built-in query was copied to `queries/lua/highlights.scm`. Next: blink.cmp, then conform, then nvim-lint.
 - 2026-11-30: Phase 2 step 1: vim.pack setup (`lua/config/pack.lua`: TSUpdate build hook, `add()` helper without the confirmation prompt) and treesitter (`lua/plugins/treesitter.lua`, `main` branch, 23 parsers, other languages install on first use, TS indent where queries exist). Verified: tree-sitter-cli 0.26.9 meets the ≥0.26.1 requirement (nvim-treesitter README); incremental selection is built into 0.12 (`v_an`/`v_in`, `:help treesitter-incremental-selection`), so there's no mapping. Treesitter colours per character on `qtile/config.py` match LazyVim (52,748 chars, 0 differences). Next: LSP.
 - 2026-11-30: Phase 1 step 2: colorscheme `colors/stevim.lua` + palette `lua/stevim/palette.lua`, exported from LazyVim's live highlights (all plugins force-loaded, compared against `colorscheme default` so only theme-set groups are kept, plugin-derived `default` groups and dropped plugins removed). 536 groups. Checked: every group matches LazyVim except 20 deliberate fixes, where stock tokyonight colours had leaked through (markdown headings 5-8, RenderMarkdownH*Fg, SnacksIndent1-8). Lualine colours for Phase 4: mode section `a` = mode colour bg with `bg0` fg, bold (normal green, insert blue, visual purple, replace red, command yellow, terminal cyan); `b` = `bg3`/`fg`; `c` = `bg1`/`fg`; inactive = `bg1`/`grey`. Next: Stephen compares `sv` and `nvim` side by side.
 - 2026-11-30: Phase 1 step 1: options, keymaps and autocmds ported (`lua/config/`), spell word list restored from the archive, `.luarc.json` added for lua_ls. Changes from stevim: visual `p` is now plain `P` (the old `"_dP"` mapping had a stray quote), `j`/`k` respect counts, `<C-j>`/`<C-k>` and `<leader>j`/`<leader>k` dropped in favour of the built-in `]q`/`]l`, `q` no longer closes buffers with no filetype. Next: colorscheme.
