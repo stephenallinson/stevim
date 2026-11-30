@@ -41,6 +41,7 @@ opt.showmode = false -- the statusline shows the mode
 opt.showtabline = 1
 opt.splitbelow = true
 opt.splitright = true
+opt.winborder = "rounded" -- border on all floating windows (hover, signature, diagnostics)
 opt.conceallevel = 1
 opt.virtualedit = "block" -- visual block can extend past line ends
 opt.updatetime = 50
