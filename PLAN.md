@@ -20,6 +20,7 @@ Settled. Revisit one only if Stephen raises it.
 | LSP stack | mason + mason-tool-installer + nvim-lspconfig, servers listed in `vim.lsp.enable()`. No mason-lspconfig. | Since Neovim 0.11, mason-lspconfig only translates names and auto-enables servers (its README). An explicit list is clearer. |
 | Statusline | Hand-written (`lua/config/statusline.lua`), one global line: mode, git, diagnostics, then exceptions only (recording, fmt off, spell, odd encoding/fileformat, LSP progress), position. No plugin. | Built-ins first; 0.12 statusline helpers do the hard parts. LSP progress is tracked from `LspProgress` because `vim.ui.progress_status()` only sees `Progress` events, which LSP doesn't send (runtime `lsp/handlers.lua:81`). |
 | Breadcrumbs | dropbar.nvim in each window's winbar (parent folder > file, then treesitter scopes) + nvim-treesitter-context (max 3 pinned lines, outer trimmed). | Stephen needs to see which `if`/`for` he's in, not just the function. navic/LSP symbols stop at functions. Path is just parent folder > file (`max_depth = 2`), never abbreviated like `~/c/q/config.py`. Scope list trimmed to scopes so the bar stays short. |
+| Picker coverage | snacks has an `undo` picker (telescope-undo) and `registers` (current registers only; neoclip kept a yank history). Image previews need `snacks.image` (Ghostty supports it). None bound yet: Stephen had these loaded but no keys for them. Add when missed. | Checked in snacks `picker/config/sources.lua` (2026-11-30). |
 | Side-by-side | `NVIM_APPNAME=stevim`, fish alias `sv`, `~/.config/stevim` symlinked to this repo | Separate config, data, state and cache dirs, so LazyVim is untouched. `vim.pack`'s plugin dir and lockfile follow `stdpath()`. |
 
 References: [kickstart.nvim](https://github.com/nvim-lua/kickstart.nvim) (main reference,
@@ -39,7 +40,7 @@ One to three short sessions per phase. Every session ends with `sv` booting clea
   - Done when: `sv` opens an empty config without errors, and the smoke test passes.
 - [x] **1. Foundation**: options, keymaps and autocmds (drop anything that's now a Neovim default or duplicated), plus the colorscheme. Done when Stephen can edit a file in `sv` without missing anything basic.
 - [x] **2. Code editing**: treesitter (`main` branch), LSP (`vim.lsp.config` plus mason), completion, conform, nvim-lint. Done when Python, Go, Lua, Bash and compose files get diagnostics, completion and format-on-save, and the final colour of every character in `~/.config/qtile/config.py` (treesitter + LSP semantic tokens) matches LazyVim's. Stephen saw a mismatch on this file before treesitter and LSP were in.
-- [ ] **3. Navigation**: snacks.picker (through our wrappers), ~~oil~~, harpoon, buffer_manager, ~~which-key~~, vim-tmux-navigator.
+- [ ] **3. Navigation**: ~~snacks.picker~~ (through our wrappers), ~~oil~~, harpoon, buffer_manager, ~~which-key~~, vim-tmux-navigator.
 - [ ] **4. UI**: ~~statusline~~, ~~breadcrumbs~~, ~~gitsigns~~, notifications (noice vs `ui2`), dashboard if wanted.
 - [ ] **5. Writing**: markdown, render-markdown, obsidian, spell.
 - [ ] **6. Switchover**: `sv` becomes `~/.config/nvim`, decide how yadm fits, retire LazyVim.
@@ -78,13 +79,13 @@ _Filled in by the Phase 0 interview: what has to work before Stephen uses `sv` d
 
 Verify against primary sources when the relevant phase starts. Never assume.
 
-- Does snacks.picker cover what the telescope undo, neoclip and media_files extensions did?
 - `ui2` vs noice.
 
 ## Session log
 
 Newest first. One or two lines: what was done, and what's next.
 
+- 2026-11-30: Phase 3 step 3: snacks.picker (`lua/plugins/picker.lua`), all calls through one `pick` table. Stephen's telescope keys: `<leader><leader>` pickers, `ff/fg/fo/fh/fk`, `sw` (also visual), `sd`, `s/`; resume moved to `<leader>sR` (`sr` is replace word). Also takes over `vim.ui.select`. Borders from winborder (`border = true` reads it, snacks win.lua). Checked over RPC: find, live grep, open, `<C-c>` close. `:checkhealth snacks` warnings are for modules we don't enable. Next: harpoon + buffer_manager, then tmux-navigator and mini.surround.
 - 2026-11-30: Phase 3 step 2: which-key (`lua/plugins/whichkey.lua`), helix preset as in LazyVim, border set from winborder (the preset hard-codes rounded). Group labels only for prefixes that have keys (code, git, hunks, search, terminal, ui, [, ], g, z); add a group when its first key lands (surround labels come with mini.surround). `<leader>?` = buffer keymaps. `:checkhealth which-key` clean (no overlaps/duplicates). Stephen tests plugins one at a time from here. Next: snacks.picker.
 - 2026-11-30: Phase 3 step 1: oil (`lua/plugins/explorer.lua`) with Stephen's LazyVim settings, floating on `<leader>e`; `-`/`<BS>` parent, `q` close. Icons from mini.icons (oil's README default; colours already in the colorscheme), which also stands in for nvim-web-devicons. Dropped `border = "rounded"` (oil uses winborder on 0.11+) and `<C-.>` (oil's default `g.` does it). `-` outside oil stays Vim's motion. Checked over RPC: float + delete confirmation have rounded borders, rename/create/trash work, renaming renames the open buffer. Next: which-key or snacks.picker.
 - 2026-11-30: Fixed statusline colours (Stephen's screenshot): diff counts fell back to the StatusLine background inside the git section. `%#Grp#` draws over StatusLine, not the previous group; `%$Grp$` stacking (documented in `:help 'statusline'`) didn't inherit in 0.12.6's `nvim_eval_statusline`, so the counts use their own groups with bg3 (`StlAdded/Changed/Removed`). Checked every segment's resolved bg.

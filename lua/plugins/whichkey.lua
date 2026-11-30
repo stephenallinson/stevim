@@ -12,6 +12,7 @@ wk.setup({
 		{
 			mode = { "n", "x" },
 			{ "<leader>c", group = "code" },
+			{ "<leader>f", group = "find" },
 			{ "<leader>g", group = "git" },
 			{ "<leader>gh", group = "hunks" },
 			{ "<leader>s", group = "search" },
