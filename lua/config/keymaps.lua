@@ -1,0 +1,60 @@
+local map = vim.keymap.set
+
+-- Core remaps (muscle memory from stevim)
+map("n", "U", "<C-r>", { desc = "Redo" })
+map("n", "<C-a>", "ggVG", { desc = "Select all" })
+map("i", "<C-c>", "<Esc>")
+map("n", "<C-s>", "<cmd>update<CR>", { desc = "Save" })
+map("n", "Q", "<nop>")
+
+-- j/k move by visual line, unless given a count (so relative jumps like 5j still work)
+map({ "n", "x" }, "j", "v:count == 0 ? 'gj' : 'j'", { expr = true, silent = true })
+map({ "n", "x" }, "k", "v:count == 0 ? 'gk' : 'k'", { expr = true, silent = true })
+
+-- Keep the cursor centred when jumping
+map("n", "<C-d>", "<C-d>zz")
+map("n", "<C-u>", "<C-u>zz")
+map("n", "n", "nzzzv")
+map("n", "N", "Nzzzv")
+
+-- Visual mode: move lines, keep selection when indenting, paste without losing the register
+map("v", "J", ":m '>+1<CR>gv=gv", { silent = true, desc = "Move lines down" })
+map("v", "K", ":m '<-2<CR>gv=gv", { silent = true, desc = "Move lines up" })
+map("v", "<", "<gv")
+map("v", ">", ">gv")
+map("x", "p", "P", { desc = "Paste without yanking the replaced text" })
+
+-- Indent with F10/F11
+map("n", "<F10>", "<<")
+map("n", "<F11>", ">>")
+map("v", "<F10>", "<gv")
+map("v", "<F11>", ">gv")
+
+-- Buffers and windows
+-- Quickfix and location lists use Neovim's built-in ]q [q ]l [l.
+map("n", "<Backspace>", "<cmd>bprevious<CR>", { desc = "Previous buffer" })
+map("n", "<S-Backspace>", "<cmd>bnext<CR>", { desc = "Next buffer" })
+map("n", "<Up>", "<C-w><Up>")
+map("n", "<Down>", "<C-w><Down>")
+map("n", "<Left>", "<C-w><Left>")
+map("n", "<Right>", "<C-w><Right>")
+
+-- Leader maps, following LazyVim's groups
+map(
+	"n",
+	"<leader>sr",
+	[[:%s/\<<C-r><C-w>\>/<C-r><C-w>/gI<Left><Left><Left>]],
+	{ desc = "Replace word under cursor" }
+)
+map("n", "<leader>us", function()
+	vim.wo.spell = not vim.wo.spell
+	vim.notify("Spell " .. (vim.wo.spell and "on" or "off"))
+end, { desc = "Toggle spelling" })
+map("n", "<leader>X", "<cmd>!chmod +x %<CR>", { silent = true, desc = "Make file executable" })
+map("n", "<leader>ts", function()
+	vim.cmd.new()
+	vim.cmd.wincmd("J")
+	vim.api.nvim_win_set_height(0, 12)
+	vim.wo.winfixheight = true
+	vim.cmd.term()
+end, { desc = "Terminal split" })

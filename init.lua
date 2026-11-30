@@ -1,1 +1,9 @@
 -- stevim: run with `NVIM_APPNAME=stevim nvim` (alias `sv`). See PLAN.md.
+
+-- Leader must be set before any mapping is defined.
+vim.g.mapleader = " "
+vim.g.maplocalleader = " "
+
+require("config.options")
+require("config.keymaps")
+require("config.autocmds")
