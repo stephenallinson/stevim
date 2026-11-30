@@ -29,5 +29,22 @@ local M = {
 }
 
 -- Terminal colours 0-15 (flat: bright = normal, as before)
-M.terminal = { M.black, M.red, M.green, M.yellow, M.blue, M.purple, M.cyan, M.fg, M.grey, M.red, M.green, M.yellow, M.blue, M.purple, M.cyan, M.fg }
+M.terminal = {
+	M.black,
+	M.red,
+	M.green,
+	M.yellow,
+	M.blue,
+	M.purple,
+	M.cyan,
+	M.fg,
+	M.grey,
+	M.red,
+	M.green,
+	M.yellow,
+	M.blue,
+	M.purple,
+	M.cyan,
+	M.fg,
+}
 return M

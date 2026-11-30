@@ -40,12 +40,7 @@ map("n", "<Left>", "<C-w><Left>")
 map("n", "<Right>", "<C-w><Right>")
 
 -- Leader maps, following LazyVim's groups
-map(
-	"n",
-	"<leader>sr",
-	[[:%s/\<<C-r><C-w>\>/<C-r><C-w>/gI<Left><Left><Left>]],
-	{ desc = "Replace word under cursor" }
-)
+map("n", "<leader>sr", [[:%s/\<<C-r><C-w>\>/<C-r><C-w>/gI<Left><Left><Left>]], { desc = "Replace word under cursor" })
 map("n", "<leader>us", function()
 	vim.wo.spell = not vim.wo.spell
 	vim.notify("Spell " .. (vim.wo.spell and "on" or "off"))

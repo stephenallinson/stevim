@@ -8,9 +8,29 @@ local ts = require("nvim-treesitter")
 
 -- MVP languages, plus what Neovim and this config need. Others install on first use.
 ts.install({
-	"bash", "diff", "dockerfile", "fish", "git_config", "git_rebase", "gitcommit",
-	"go", "gomod", "gosum", "gowork", "json", "lua", "luadoc", "markdown",
-	"markdown_inline", "python", "query", "regex", "toml", "vim", "vimdoc", "yaml",
+	"bash",
+	"diff",
+	"dockerfile",
+	"fish",
+	"git_config",
+	"git_rebase",
+	"gitcommit",
+	"go",
+	"gomod",
+	"gosum",
+	"gowork",
+	"json",
+	"lua",
+	"luadoc",
+	"markdown",
+	"markdown_inline",
+	"python",
+	"query",
+	"regex",
+	"toml",
+	"vim",
+	"vimdoc",
+	"yaml",
 })
 
 local function attach(buf, lang)
