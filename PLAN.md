@@ -75,8 +75,6 @@ _Filled in by the Phase 0 interview: what has to work before Stephen uses `sv` d
 
 Verify against primary sources when the relevant phase starts. Never assume.
 
-- Does blink.cmp under vim.pack need a version range to get its prebuilt binary?
-- Blink: which settings expand LSP placeholders without any snippet keymaps?
 - Does snacks.picker cover what the telescope undo, neoclip and media_files extensions did?
 - `ui2` vs noice.
 
@@ -84,6 +82,7 @@ Verify against primary sources when the relevant phase starts. Never assume.
 
 Newest first. One or two lines: what was done, and what's next.
 
+- 2026-11-30: Phase 2 step 3: blink.cmp (`lua/plugins/completion.lua`), `version = vim.version.range("1.*")`, which checked out v1.10.2 with the prebuilt Rust matcher. The keymap is blink's plain default preset: Stephen's old overrides were identical to it apart from Shift-J/K doc scroll, which he never used (his `K K j/k` habit is the normal-mode LSP hover, unaffected). Kept from LazyVim's effective config: docs auto-show after 200 ms, `:` cmdline menu with ghost text, rounded borders, treesitter-coloured LSP labels. Checked: pyright completion returns items, `snippetSupport=true`. Next: conform.
 - 2026-11-30: Phase 2 step 2: LSP (`lua/plugins/lsp.lua`). 8 servers and 10 formatters/linters through Mason (installed in 23 s). Diagnostics styled like LazyVim. Ruff's hover is off (pyright's is used). Checked: every server attaches to a real file (python, go, lua, sh, compose, dockerfile, toml). Per-character colours match LazyVim: `qtile/config.py` has 0 differences (pyright sends no semantic tokens in either config), and two Lua files have 0 differences once LazyVim's `vim` built-in query was copied to `queries/lua/highlights.scm`. Next: blink.cmp, then conform, then nvim-lint.
 - 2026-11-30: Phase 2 step 1: vim.pack setup (`lua/config/pack.lua`: TSUpdate build hook, `add()` helper without the confirmation prompt) and treesitter (`lua/plugins/treesitter.lua`, `main` branch, 23 parsers, other languages install on first use, TS indent where queries exist). Verified: tree-sitter-cli 0.26.9 meets the ≥0.26.1 requirement (nvim-treesitter README); incremental selection is built into 0.12 (`v_an`/`v_in`, `:help treesitter-incremental-selection`), so there's no mapping. Treesitter colours per character on `qtile/config.py` match LazyVim (52,748 chars, 0 differences). Next: LSP.
 - 2026-11-30: Phase 1 step 2: colorscheme `colors/stevim.lua` + palette `lua/stevim/palette.lua`, exported from LazyVim's live highlights (all plugins force-loaded, compared against `colorscheme default` so only theme-set groups are kept, plugin-derived `default` groups and dropped plugins removed). 536 groups. Checked: every group matches LazyVim except 20 deliberate fixes, where stock tokyonight colours had leaked through (markdown headings 5-8, RenderMarkdownH*Fg, SnacksIndent1-8). Lualine colours for Phase 4: mode section `a` = mode colour bg with `bg0` fg, bold (normal green, insert blue, visual purple, replace red, command yellow, terminal cyan); `b` = `bg3`/`fg`; `c` = `bg1`/`fg`; inactive = `bg1`/`grey`. Next: Stephen compares `sv` and `nvim` side by side.
