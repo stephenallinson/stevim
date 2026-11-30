@@ -40,7 +40,7 @@ One to three short sessions per phase. Every session ends with `sv` booting clea
 - [x] **1. Foundation**: options, keymaps and autocmds (drop anything that's now a Neovim default or duplicated), plus the colorscheme. Done when Stephen can edit a file in `sv` without missing anything basic.
 - [x] **2. Code editing**: treesitter (`main` branch), LSP (`vim.lsp.config` plus mason), completion, conform, nvim-lint. Done when Python, Go, Lua, Bash and compose files get diagnostics, completion and format-on-save, and the final colour of every character in `~/.config/qtile/config.py` (treesitter + LSP semantic tokens) matches LazyVim's. Stephen saw a mismatch on this file before treesitter and LSP were in.
 - [ ] **3. Navigation**: snacks.picker (through our wrappers), oil, harpoon, buffer_manager, which-key, vim-tmux-navigator.
-- [ ] **4. UI**: ~~statusline~~, ~~breadcrumbs~~, gitsigns, notifications (noice vs `ui2`), dashboard if wanted.
+- [ ] **4. UI**: ~~statusline~~, ~~breadcrumbs~~, ~~gitsigns~~, notifications (noice vs `ui2`), dashboard if wanted.
 - [ ] **5. Writing**: markdown, render-markdown, obsidian, spell.
 - [ ] **6. Switchover**: `sv` becomes `~/.config/nvim`, decide how yadm fits, retire LazyVim.
 
@@ -85,6 +85,7 @@ Verify against primary sources when the relevant phase starts. Never assume.
 
 Newest first. One or two lines: what was done, and what's next.
 
+- 2026-11-30: gitsigns (`lua/plugins/git.lua`) with Stephen's LazyVim signs and `<leader>gh` keys, minus `ghu` (gitsigns v2 deprecates `undo_stage_hunk`; staging a staged hunk unstages it). Preview/blame popups inherit winborder. The statusline now redraws on `User GitSignsUpdate`, since gitsigns doesn't redraw itself. Checked in a scratch clone: signs, `main +1 ~1`, `]h`, `<leader>ghs` and the rounded popup border. Next: Phase 3 (oil first), or the rest of Phase 4.
 - 2026-11-30: Reopened files now land centred (`zz` after restoring the last cursor position; neither old config did this). Checked headless: line 300 of a 48-line window opens with topline 277.
 - 2026-11-30: Phase 4 started early (Stephen missed it most). Surveyed statuslines (0.12 default, mini.statusline in kickstart/MiniMax, lualine in LazyVim, heirline in AstroNvim, NvChad's own). Built a hand-written global statusline and added dropbar + treesitter-context for breadcrumbs (`lua/plugins/breadcrumbs.lua`; `<leader>;` pick, `[;`/`];`, `<leader>ut` toggle context). Checked headless: crumbs show `def > for > if > if` on qtile config.py, REC/fmt off/spell/dos/LSP progress render, dropbar menus use winborder. Git slot stays empty until gitsigns. Next: Stephen tries it; then gitsigns, or Phase 3 (oil first).
 - 2026-11-30: Phase 2 done. Step 5: nvim-lint (`lua/plugins/linting.lua`) runs only fish, golangcilint and yamllint. shellcheck (bashls already runs it) and ruff (its LSP already lints) were dropped, so nothing reports twice. Bug found and fixed: linting on `BufReadPost` never matched a linter because our autocmd fires before filetype detection; it now triggers on `FileType`. Checked from the repo directory: broken fish/compose/go files each get diagnostics on open, and sh/py come from a single source. Next: Phase 3 (snacks.picker, oil, harpoon, buffer_manager, which-key, tmux-navigator).

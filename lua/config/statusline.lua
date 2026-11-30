@@ -134,11 +134,12 @@ vim.o.laststatus = 3
 vim.o.statusline = "%!v:lua.require'config.statusline'.render()"
 
 -- Redraw on changes the statusline doesn't otherwise notice.
-vim.api.nvim_create_autocmd({ "ModeChanged", "RecordingEnter", "RecordingLeave" }, {
-	group = vim.api.nvim_create_augroup("stevim_statusline", { clear = true }),
-	callback = function()
-		vim.schedule(vim.cmd.redrawstatus) -- reg_recording() updates after RecordingLeave
-	end,
-})
+local group = vim.api.nvim_create_augroup("stevim_statusline", { clear = true })
+local function redraw()
+	vim.schedule(vim.cmd.redrawstatus) -- reg_recording() updates after RecordingLeave
+end
+vim.api.nvim_create_autocmd({ "ModeChanged", "RecordingEnter", "RecordingLeave" }, { group = group, callback = redraw })
+-- gitsigns updates its counts without redrawing (gitsigns/status.lua)
+vim.api.nvim_create_autocmd("User", { group = group, pattern = "GitSignsUpdate", callback = redraw })
 
 return M
