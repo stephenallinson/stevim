@@ -45,6 +45,11 @@ map("n", "<leader>us", function()
 	vim.wo.spell = not vim.wo.spell
 	vim.notify("Spell " .. (vim.wo.spell and "on" or "off"))
 end, { desc = "Toggle spelling" })
+-- Neovim 0.12's built-in undo tree (:help package-undotree): moving in it rewinds the file.
+map("n", "<leader>uu", function()
+	vim.cmd.packadd("nvim.undotree")
+	require("undotree").open()
+end, { desc = "Toggle undo tree" })
 map("n", "<leader>X", "<cmd>!chmod +x %<CR>", { silent = true, desc = "Make file executable" })
 map("n", "<leader>ts", function()
 	vim.cmd.new()
