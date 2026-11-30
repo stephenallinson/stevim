@@ -20,7 +20,9 @@ conform.setup({
 		fish = { "fish_indent" },
 		go = { "goimports-reviser", "golines", "gofmt", "gofumpt" },
 		lua = { "stylua" },
-		python = { "ruff_format", "ruff_fix", "ruff_organize_imports" },
+		-- Format and sort imports only (I001). No ruff --fix on save: it deletes imports you
+		-- haven't used yet. Clean up deliberately with gra -> Ruff: Fix all / Remove unused import.
+		python = { "ruff_format", "ruff_organize_imports" },
 		sh = { "shfmt" },
 		toml = { "taplo" },
 		yaml = { "yamlfix" },
