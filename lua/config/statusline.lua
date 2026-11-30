@@ -5,6 +5,8 @@
 --  NORMAL │  main +3 ~1 -2 │  2  1      REC @q  fmt off  spell  latin1  pyright 40%  │ 42:7 │ 63%
 --
 -- Exceptions only appear when they apply. Colours: Stl* groups in colors/stevim.lua.
+-- `%#Grp#` draws over StatusLine, not over the previous group, so a coloured item inside
+-- the git section needs its own group with the section background (StlAdded etc.).
 local M = {}
 
 local modes = {
@@ -45,7 +47,7 @@ local function git()
 	for _, part in ipairs({ { "added", "+", "Added" }, { "changed", "~", "Changed" }, { "removed", "-", "Removed" } }) do
 		local n = d[part[1]]
 		if n and n > 0 then
-			out[#out + 1] = "%#" .. part[3] .. "#" .. part[2] .. n .. "%#StlB#"
+			out[#out + 1] = "%#Stl" .. part[3] .. "#" .. part[2] .. n .. "%#StlB#"
 		end
 	end
 	return table.concat(out, " ")

@@ -53,3 +53,4 @@ map("n", "<leader>ts", function()
 	vim.wo.winfixheight = true
 	vim.cmd.term()
 end, { desc = "Terminal split" })
+map("n", "n", "test", { desc = "Hello!" })
