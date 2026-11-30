@@ -21,6 +21,15 @@ autocmd("FileType", {
 	end,
 })
 
+-- Quickfix list: Enter jumps to the entry and closes the list (q closes without jumping)
+autocmd("FileType", {
+	group = augroup("quickfix_enter"),
+	pattern = "qf",
+	callback = function(ev)
+		vim.keymap.set("n", "<CR>", "<CR><cmd>cclose<CR>", { buffer = ev.buf, desc = "Jump and close list" })
+	end,
+})
+
 -- Close the command-line window (q:) straight away; it usually opens from a typo of :q
 autocmd("CmdwinEnter", {
 	group = augroup("close_cmdwin"),

@@ -48,8 +48,8 @@ _Filled in by the Phase 0 interview: what has to work before Stephen uses `sv` d
 **Core editing (round 1, 2026-11-30)**
 - Leader layout: follow LazyVim's groups for what Stephen uses. Stevim's word-under-cursor replace moves into the `<leader>s` group.
 - Surround (mini.surround: add/delete/replace brackets and quotes): Stephen forgets these keys. Give it one prefix with which-key labels, kept away from flash's `s`.
-- Windows: `<C-h/j/k/l>` through vim-tmux-navigator (still on tmux; may move to Rex once there's a Linux client). Quickfix: built-in `]q`/`[q` unless Stephen picks `<C-n>`/`<C-p>`.
-- Keep every stevim core remap: `U` redo, `<C-a>` select all, `j`/`k` → `gj`/`gk`, `<C-c>` Esc, Backspace / S-Backspace to switch buffers, F10/F11 indent, `Q` off, visual `p` keeps the register.
+- Windows: `<C-h/j/k/l>` through vim-tmux-navigator (still on tmux; may move to Rex once there's a Linux client). Quickfix: `grr` focuses the list, then `j`/`k` to pick, `Enter` jumps and closes the list, `q` closes without jumping. Built-in `]q`/`[q` step through items from the code window. `<C-j>`/`<C-k>` belong to tmux-navigator.
+- Keep every stevim core remap: `U` redo, `<C-a>` select all, `j`/`k` → `gj`/`gk`, `<C-c>` Esc, Backspace / F12 for previous/next buffer (Stephen's choice: F10/F11/F12/Backspace form one movement cluster), F10/F11 indent, `Q` off, visual `p` keeps the register.
 - `clipboard=unnamedplus`, drop the `<leader>y`/`<leader>Y` maps, `hlsearch` off.
 
 **Code editing (round 2)**

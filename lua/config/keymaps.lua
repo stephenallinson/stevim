@@ -33,7 +33,7 @@ map("v", "<F11>", ">gv")
 -- Buffers and windows
 -- Quickfix and location lists use Neovim's built-in ]q [q ]l [l.
 map("n", "<Backspace>", "<cmd>bprevious<CR>", { desc = "Previous buffer" })
-map("n", "<S-Backspace>", "<cmd>bnext<CR>", { desc = "Next buffer" })
+map("n", "<F12>", "<cmd>bnext<CR>", { desc = "Next buffer" })
 map("n", "<Up>", "<C-w><Up>")
 map("n", "<Down>", "<C-w><Down>")
 map("n", "<Left>", "<C-w><Left>")
