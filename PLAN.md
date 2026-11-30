@@ -31,7 +31,7 @@ One to three short sessions per phase. Every session ends with `sv` booting clea
   - [x] Symlink `~/.config/stevim` to this repo.
   - [x] Add a headless smoke test (`scripts/smoke`) that fails on any startup error or message.
   - Done when: `sv` opens an empty config without errors, and the smoke test passes.
-- [ ] **1. Foundation**: options, keymaps and autocmds (drop anything that's now a Neovim default or duplicated), plus the colorscheme. Done when Stephen can edit a file in `sv` without missing anything basic.
+- [x] **1. Foundation**: options, keymaps and autocmds (drop anything that's now a Neovim default or duplicated), plus the colorscheme. Done when Stephen can edit a file in `sv` without missing anything basic.
 - [ ] **2. Code editing**: treesitter (`main` branch), LSP (`vim.lsp.config` plus mason), completion, conform, nvim-lint. Done when Python, Go, Lua, Bash and compose files get diagnostics, completion and format-on-save, and the final colour of every character in `~/.config/qtile/config.py` (treesitter + LSP semantic tokens) matches LazyVim's. Stephen saw a mismatch on this file before treesitter and LSP were in.
 - [ ] **3. Navigation**: snacks.picker (through our wrappers), oil, harpoon, which-key.
 - [ ] **4. UI**: statusline, gitsigns, notifications (noice vs `ui2`), dashboard if wanted.
@@ -72,7 +72,6 @@ _Filled in by the Phase 0 interview: what has to work before Stephen uses `sv` d
 
 Verify against primary sources when the relevant phase starts. Never assume.
 
-- Does nvim-treesitter `main` need the `tree-sitter` CLI? What replaces the old `<Enter>` incremental selection?
 - Does blink.cmp under vim.pack need a version range to get its prebuilt binary?
 - What did mason-lspconfig v2 change?
 - Blink: which settings expand LSP placeholders without any snippet keymaps?
@@ -83,6 +82,7 @@ Verify against primary sources when the relevant phase starts. Never assume.
 
 Newest first. One or two lines: what was done, and what's next.
 
+- 2026-11-30: Phase 2 step 1: vim.pack setup (`lua/config/pack.lua`: TSUpdate build hook, `add()` helper without the confirmation prompt) and treesitter (`lua/plugins/treesitter.lua`, `main` branch, 23 parsers, other languages install on first use, TS indent where queries exist). Verified: tree-sitter-cli 0.26.9 meets the ≥0.26.1 requirement (nvim-treesitter README); incremental selection is built into 0.12 (`v_an`/`v_in`, `:help treesitter-incremental-selection`), so there's no mapping. Treesitter colours per character on `qtile/config.py` match LazyVim (52,748 chars, 0 differences). Next: LSP.
 - 2026-11-30: Phase 1 step 2: colorscheme `colors/stevim.lua` + palette `lua/stevim/palette.lua`, exported from LazyVim's live highlights (all plugins force-loaded, compared against `colorscheme default` so only theme-set groups are kept, plugin-derived `default` groups and dropped plugins removed). 536 groups. Checked: every group matches LazyVim except 20 deliberate fixes, where stock tokyonight colours had leaked through (markdown headings 5-8, RenderMarkdownH*Fg, SnacksIndent1-8). Lualine colours for Phase 4: mode section `a` = mode colour bg with `bg0` fg, bold (normal green, insert blue, visual purple, replace red, command yellow, terminal cyan); `b` = `bg3`/`fg`; `c` = `bg1`/`fg`; inactive = `bg1`/`grey`. Next: Stephen compares `sv` and `nvim` side by side.
 - 2026-11-30: Phase 1 step 1: options, keymaps and autocmds ported (`lua/config/`), spell word list restored from the archive, `.luarc.json` added for lua_ls. Changes from stevim: visual `p` is now plain `P` (the old `"_dP"` mapping had a stray quote), `j`/`k` respect counts, `<C-j>`/`<C-k>` and `<leader>j`/`<leader>k` dropped in favour of the built-in `]q`/`]l`, `q` no longer closes buffers with no filetype. Next: colorscheme.
 - 2026-11-30: Phase 0 done. Old config tagged `archive/lazy` (tag is local; not pushed). `main` cleared, symlink in place, `scripts/smoke` checked passing on a clean config and failing on an error or a message. Next: Phase 1, starting with options/keymaps/autocmds.

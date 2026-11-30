@@ -9,3 +9,6 @@ require("config.keymaps")
 require("config.autocmds")
 
 vim.cmd.colorscheme("stevim")
+
+-- Plugins (installed and pinned by vim.pack; see lua/config/pack.lua)
+require("plugins.treesitter")
