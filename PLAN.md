@@ -75,7 +75,6 @@ Verify against primary sources when the relevant phase starts. Never assume.
 - Does nvim-treesitter `main` need the `tree-sitter` CLI? What replaces the old `<Enter>` incremental selection?
 - Does blink.cmp under vim.pack need a version range to get its prebuilt binary?
 - What did mason-lspconfig v2 change?
-- Colorscheme export: will a highlight dump from the running LazyVim config (see *MVP*) catch the groups that are set lazily, e.g. by plugins loaded on demand?
 - Blink: which settings expand LSP placeholders without any snippet keymaps?
 - Does snacks.picker cover what the telescope undo, neoclip and media_files extensions did?
 - `ui2` vs noice.
@@ -84,6 +83,7 @@ Verify against primary sources when the relevant phase starts. Never assume.
 
 Newest first. One or two lines: what was done, and what's next.
 
+- 2026-11-30: Phase 1 step 2: colorscheme `colors/stevim.lua` + palette `lua/stevim/palette.lua`, exported from LazyVim's live highlights (all plugins force-loaded, compared against `colorscheme default` so only theme-set groups are kept, plugin-derived `default` groups and dropped plugins removed). 536 groups. Checked: every group matches LazyVim except 20 deliberate fixes, where stock tokyonight colours had leaked through (markdown headings 5-8, RenderMarkdownH*Fg, SnacksIndent1-8). Lualine colours for Phase 4: mode section `a` = mode colour bg with `bg0` fg, bold (normal green, insert blue, visual purple, replace red, command yellow, terminal cyan); `b` = `bg3`/`fg`; `c` = `bg1`/`fg`; inactive = `bg1`/`grey`. Next: Stephen compares `sv` and `nvim` side by side.
 - 2026-11-30: Phase 1 step 1: options, keymaps and autocmds ported (`lua/config/`), spell word list restored from the archive, `.luarc.json` added for lua_ls. Changes from stevim: visual `p` is now plain `P` (the old `"_dP"` mapping had a stray quote), `j`/`k` respect counts, `<C-j>`/`<C-k>` and `<leader>j`/`<leader>k` dropped in favour of the built-in `]q`/`]l`, `q` no longer closes buffers with no filetype. Next: colorscheme.
 - 2026-11-30: Phase 0 done. Old config tagged `archive/lazy` (tag is local; not pushed). `main` cleared, symlink in place, `scripts/smoke` checked passing on a clean config and failing on an error or a message. Next: Phase 1, starting with options/keymaps/autocmds.
 - 2026-11-30: MVP interview done (4 rounds, recorded under *MVP*). Dropped Phase 6 (dap/neotest). Next: rest of Phase 0 (archive tag, clear `main`, symlink, smoke test).

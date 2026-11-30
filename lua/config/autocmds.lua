@@ -22,7 +22,7 @@ autocmd("FileType", {
 })
 
 -- Close the command-line window (q:) straight away; it usually opens from a typo of :q
-autocmd("CmdWinEnter", {
+autocmd("CmdwinEnter", {
 	group = augroup("close_cmdwin"),
 	command = "quit",
 })
