@@ -7,9 +7,11 @@
 --                <leader>oc cycle checkbox
 require("config.pack").add({ { src = "obsidian-nvim/obsidian.nvim", version = vim.version.range("*") } })
 
+local M = { vault = vim.fn.expand("~/Documents/JCA Personal") } -- the dashboard reads this
+
 require("obsidian").setup({
 	legacy_commands = false,
-	workspaces = { { name = "JCA Personal", path = "~/Documents/JCA Personal" } },
+	workspaces = { { name = "JCA Personal", path = M.vault } },
 	picker = { name = "snacks.picker" },
 	ui = { enable = false },
 	checkbox = { create_new = true, order = { " ", "x", ">", "~", "" } },
@@ -33,3 +35,5 @@ vim.api.nvim_create_autocmd("User", {
 		note_map("<leader>oc", "toggle_checkbox", "Cycle checkbox")
 	end,
 })
+
+return M

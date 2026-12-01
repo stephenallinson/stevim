@@ -11,6 +11,11 @@ local function pick(name)
 	end
 end
 
+-- Obsidian vault in oil (path from plugins/obsidian.lua).
+local function open_vault()
+	require("oil").open_float(require("plugins.obsidian").vault)
+end
+
 require("snacks").setup({
 	picker = { enabled = true },
 	image = {
@@ -33,7 +38,7 @@ require("snacks").setup({
 				{ icon = "\u{f002} ", key = "f", desc = "Find file", action = pick("files") },
 				{ icon = "\u{f0c5} ", key = "r", desc = "Recent files", action = pick("recent") },
 				{ icon = "\u{f022} ", key = "g", desc = "Find text", action = pick("grep") },
-				{ icon = "\u{f039c} ", key = "o", desc = "New Obsidian note", action = ":Obsidian new" },
+				{ icon = "\u{f082e} ", key = "o", desc = "Obsidian vault", action = open_vault },
 				{ icon = "\u{f1653} ", key = "s", desc = "Search notes", action = ":Obsidian search" },
 				{ icon = "\u{f07c} ", key = "e", desc = "Explorer", action = ":lua require('oil').open_float()" },
 				{ icon = "\u{f423} ", key = "c", desc = "Config", action = pick("config") },
