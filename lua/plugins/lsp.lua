@@ -19,6 +19,7 @@ require("mason-tool-installer").setup({
 		"docker-compose-language-service",
 		"dockerfile-language-server",
 		"gopls",
+		"harper-ls", -- spelling and grammar: prose, git commits, code comments
 		"lua-language-server",
 		"pyright",
 		"ruff", -- also the Python formatter and linter
@@ -40,11 +41,27 @@ require("mason-tool-installer").setup({
 	integrations = { ["mason-lspconfig"] = false, ["mason-null-ls"] = false, ["mason-nvim-dap"] = false },
 })
 
+-- Spell checking: Harper, in Canadian English. Checks markdown and git commits fully and
+-- only comments in code. Shows as hints. Add a word with gra -> "Add to user dictionary";
+-- the dictionary is spell/harper.txt in this repo (seeded from Vim's spell/en.utf-8.add).
+-- Off: SentenceCapitalization (Harper's docs call it a hair-trigger for programmers) and
+-- ExpandConfiguration ("use configuration instead of config").
+vim.lsp.config("harper_ls", {
+	settings = {
+		["harper-ls"] = {
+			dialect = "Canadian",
+			userDictPath = vim.fn.stdpath("config") .. "/spell/harper.txt",
+			linters = { SentenceCapitalization = false, ExpandConfiguration = false },
+		},
+	},
+})
+
 vim.lsp.enable({
 	"bashls",
 	"docker_compose_language_service",
 	"dockerls",
 	"gopls",
+	"harper_ls",
 	"lua_ls",
 	"pyright",
 	"ruff",

@@ -22,6 +22,7 @@ Settled. Revisit one only if Stephen raises it.
 | Breadcrumbs | dropbar.nvim in each window's winbar (parent folder > file, then treesitter scopes) + nvim-treesitter-context (max 3 pinned lines, outer trimmed). | Stephen needs to see which `if`/`for` he's in, not just the function. navic/LSP symbols stop at functions. Path is just parent folder > file (`max_depth = 2`), never abbreviated like `~/c/q/config.py`. Scope list trimmed to scopes so the bar stays short. |
 | Picker coverage | Undo: snacks `undo` picker on `<leader>su` plus Neovim 0.12's built-in `:Undotree` (`packadd nvim.undotree`) on `<leader>uu`, which replaces the mbbill/undotree plugin. Images: `snacks.image` on, as in LazyVim (picker previews, image files, markdown links in a float). `registers` covers neoclip only partly (no yank history); add when missed. | Checked in snacks `picker/config/sources.lua` (2026-11-30). |
 | Messages | Neovim 0.12 `ui2` (`lua/config/messages.lua`), not noice: messages in a bottom-right float that fades after 4 s, command line stays at the bottom, `cmdheight=0`. Search count moved to the statusline (ui2 always puts it in the hidden cmdline row). | Core and maintained; noice last committed 2025-11-03 and hooks internals. Stephen wanted commands in the command line anyway. ui2 only activates with a real UI attached, so test it in a detached tmux pane (`tmux new -d` + `capture-pane`), not headless. |
+| Spell checking | harper-ls (mason, `vim.lsp.enable`), Canadian dialect, hints. Prose and git commits fully, code comments only. User dictionary `spell/harper.txt` in this repo (seeded from Vim's list); add words with `gra`. Off: SentenceCapitalization, ExpandConfiguration. Vim spell stays off (`<leader>us` still toggles it). | Stephen found Vim spell too strict (every unknown word). Harper checked 2026-11-30: catches typos, a/an, repeated words; leaves identifiers and `colour` alone. |
 | Side-by-side | `NVIM_APPNAME=stevim`, fish alias `sv`, `~/.config/stevim` symlinked to this repo | Separate config, data, state and cache dirs, so LazyVim is untouched. `vim.pack`'s plugin dir and lockfile follow `stdpath()`. |
 
 References: [kickstart.nvim](https://github.com/nvim-lua/kickstart.nvim) (main reference,
@@ -43,7 +44,7 @@ One to three short sessions per phase. Every session ends with `sv` booting clea
 - [x] **2. Code editing**: treesitter (`main` branch), LSP (`vim.lsp.config` plus mason), completion, conform, nvim-lint. Done when Python, Go, Lua, Bash and compose files get diagnostics, completion and format-on-save, and the final colour of every character in `~/.config/qtile/config.py` (treesitter + LSP semantic tokens) matches LazyVim's. Stephen saw a mismatch on this file before treesitter and LSP were in.
 - [x] **3. Navigation**: snacks.picker (through our wrappers), oil, harpoon, buffer_manager, which-key, vim-tmux-navigator, mini.surround.
 - [x] **4. UI**: statusline, breadcrumbs, gitsigns, messages (ui2), dashboard.
-- [ ] **5. Writing**: markdown, render-markdown, obsidian, spell.
+- [x] **5. Writing**: render-markdown, obsidian, spell (Harper).
 - [ ] **6. Switchover**: `sv` becomes `~/.config/nvim`, decide how yadm fits, retire LazyVim.
 
 ## MVP
@@ -86,6 +87,7 @@ Verify against primary sources when the relevant phase starts. Never assume.
 
 Newest first. One or two lines: what was done, and what's next.
 
+- 2026-11-30: Phase 5 done. Spell: harper-ls (config in `lsp.lua`), Canadian, `spell/harper.txt` dictionary. Checked on sample files: typos/a-an/repeated words flagged, `colour` and code identifiers not, custom words (Trimble, AGCO, JCA) loaded, `gra` offers add-to-dictionary. Install note: mason-tool-installer runs on VimEnter, so headless `-c` waits never see it install; start `sv` (tmux) to install new tools. Next: Phase 6 (switchover).
 - 2026-11-30: Phase 5 step 2: obsidian.nvim (`lua/plugins/obsidian.lua`), v3 release, JCA Personal vault, snacks picker, `ui.enable = false`. Old bug explained: lazy.nvim `keys` made `gf` (and `<leader>of`) global, overriding Vim's gf everywhere and calling :Obsidian outside the vault (the gf rhs also lacked `<CR>`). Now links use obsidian's in-process LSP (`gd` follow, `grr` backlinks, `grn` rename) and `<CR>` smart action; Vim's gf is untouched. Vault-wide keys global (`<leader>on/of/oq`), note keys buffer-local on `ObsidianNoteEnter` (`oo/op/oc`). Dashboard `o` = `:Obsidian new`. Checked in tmux (vault read-only, nothing written): gf unmapped outside, `<leader>of` works from anywhere, obsidian-ls attaches in the vault, `gd` and `<CR>` follow `[[sortspec]]`. Next: spell.
 - 2026-11-30: Dashboard `o` is now "Obsidian vault": opens oil (float) at the vault, since `:Obsidian new` names files with generated IDs. Vault path lives once in `obsidian.lua` (returned as `M.vault`). Checked in tmux from /tmp.
 - 2026-11-30: Removed `<leader>on` (`:Obsidian new` gives generated-ID filenames). New notes are made in oil.
