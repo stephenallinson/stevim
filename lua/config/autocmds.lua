@@ -21,12 +21,15 @@ autocmd("FileType", {
 	end,
 })
 
--- Quickfix list: Enter jumps to the entry and closes the list (q closes without jumping)
+-- Quickfix and location lists: Enter jumps to the entry and closes the list (q closes without
+-- jumping). Both use the qf filetype; a location list needs :lclose, not :cclose.
 autocmd("FileType", {
 	group = augroup("quickfix_enter"),
 	pattern = "qf",
 	callback = function(ev)
-		vim.keymap.set("n", "<CR>", "<CR><cmd>cclose<CR>", { buffer = ev.buf, desc = "Jump and close list" })
+		local is_loclist = vim.fn.getwininfo(vim.api.nvim_get_current_win())[1].loclist == 1
+		local close = is_loclist and "lclose" or "cclose"
+		vim.keymap.set("n", "<CR>", "<CR><cmd>" .. close .. "<CR>", { buffer = ev.buf, desc = "Jump and close list" })
 	end,
 })
 
