@@ -116,7 +116,7 @@ vim.api.nvim_create_autocmd("LspDetach", {
 			end
 		end
 		for _, m in ipairs(vim.api.nvim_buf_get_keymap(ev.buf, "n")) do
-			if m.lhs == "gd" and m.desc == "Go to definition" then
+			if m.lhs == "gd" and m.callback == vim.lsp.buf.definition then -- ours, not a replacement
 				vim.keymap.del("n", "gd", { buffer = ev.buf })
 			end
 		end
