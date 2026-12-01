@@ -77,8 +77,9 @@ autocmd("FileType", {
 	end,
 })
 
--- Save markdown when leaving the buffer or when Neovim loses focus (works with obsidian-sync)
-autocmd({ "BufLeave", "FocusLost" }, {
+-- Save markdown when Neovim loses focus (works with obsidian-sync). Not on BufLeave:
+-- that fires on :q! and :bd! too, which would write the changes you meant to discard.
+autocmd("FocusLost", {
 	group = augroup("markdown_autosave"),
 	pattern = "*.md",
 	callback = function()
