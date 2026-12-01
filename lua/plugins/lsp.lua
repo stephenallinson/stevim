@@ -53,13 +53,14 @@ require("mason-tool-installer").setup({
 -- name around it (joined by - _ .) has a digit (EC2, rpi-osprey-next06), is all capitals
 -- (AMI) or has a capital after the first letter (JCASandbox, iStore). Hints whose only
 -- correction is capitalisation (seymour -> Seymour, selma -> Selma) are dropped too.
--- Plain capitalised names (Porthos) still need the dictionary. Grammar hints are untouched.
+-- Plain capitalised names (Porthos) still need the dictionary. Also dropped: "unnecessary
+-- space" before a dotfile name (the .runner file). Other grammar hints are untouched.
 local function deliberate(word)
 	return word:find("%d") ~= nil or (#word > 1 and word:upper() == word) or word:sub(2):find("%u") ~= nil
 end
 
 local function intended(d, bufnr)
-	if d.code ~= "SpellCheck" or not vim.api.nvim_buf_is_loaded(bufnr) then
+	if (d.code ~= "SpellCheck" and d.code ~= "Spaces") or not vim.api.nvim_buf_is_loaded(bufnr) then
 		return false
 	end
 	local r = d.range
@@ -69,6 +70,11 @@ local function intended(d, bufnr)
 	end
 	local s = vim.str_byteindex(line, "utf-16", r.start.character, false) + 1
 	local e = vim.str_byteindex(line, "utf-16", r["end"].character, false)
+	if d.code == "Spaces" then
+		-- "the .runner file": Harper reads the dot of a dotfile/extension as a full stop and
+		-- reports the space before it. A letter right after the dot means it's a name.
+		return line:sub(e + 1, e + 2):match("^%.[%w_]") ~= nil
+	end
 	local word = line:sub(s, e)
 	while s > 1 and line:sub(s - 1, s - 1):match("[%w%-_%.]") do
 		s = s - 1
