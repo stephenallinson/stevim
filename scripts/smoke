@@ -1,22 +1,40 @@
 #!/usr/bin/env bash
 # Headless startup check for stevim.
 # Starts the config in this checkout (not ~/.config/stevim, so a worktree tests itself) and
-# fails if startup prints anything: errors, warnings, or messages. The check runs after every
-# VimEnter handler (Neovim runs -c commands *before* VimEnter, :help startup step 19).
+# fails if:
+#   - startup prints anything (errors, warnings, messages), including work that VimEnter
+#     handlers schedule for later (Neovim runs -c commands *before* VimEnter, :help startup);
+#   - an installed plugin is not at the revision in this checkout's nvim-pack-lock.json
+#     (vim.pack applies the lockfile on install only; plugins are shared with the daily editor;
+#     compared with `git rev-parse HEAD` in each plugin, as vim.pack.get() echoes the lockfile).
 # Pass files to open them too (e.g. to test ftplugins). Extra nvim args pass through.
 #   scripts/smoke [files...]
-#   scripts/smoke --self-test   prove a VimEnter error makes it fail
+#   scripts/smoke --self-test   prove it catches VimEnter errors, direct and deferred
 set -uo pipefail
 
 repo=$(cd "$(dirname "$0")/.." && pwd)
 
 if [[ "${1:-}" == "--self-test" ]]; then
-	if "$0" --cmd 'autocmd VimEnter * echoerr "smoke self-test"' >/dev/null 2>&1; then
-		echo "smoke self-test: FAIL (an error on VimEnter went unnoticed)" >&2
-		exit 1
-	fi
-	echo "smoke self-test: ok"
-	exit 0
+	fail=0
+	expect_fail() { # name, marker, nvim args...
+		local name=$1 marker=$2
+		shift 2
+		local out
+		if out=$("$0" "$@" 2>&1); then
+			echo "smoke self-test: FAIL ($name passed)" >&2
+			fail=1
+		elif [[ "$out" != *"$marker"* ]]; then
+			echo "smoke self-test: FAIL ($name failed for another reason):" >&2
+			printf '%s\n' "$out" >&2
+			fail=1
+		fi
+	}
+	expect_fail "direct VimEnter error" "smoke-direct" \
+		--cmd 'autocmd VimEnter * echoerr "smoke-direct"'
+	expect_fail "deferred VimEnter error" "smoke-deferred" \
+		--cmd 'autocmd VimEnter * lua vim.schedule(function() vim.cmd([[echoerr "smoke-deferred"]]) end)'
+	[[ $fail -eq 0 ]] && echo "smoke self-test: ok"
+	exit $fail
 fi
 
 # NVIM_APPNAME=stevim reads $XDG_CONFIG_HOME/stevim: point that at this checkout.
@@ -25,18 +43,37 @@ cfg=$(mktemp -d)
 trap 'rm -rf "$cfg"' EXIT
 ln -s "$repo" "$cfg/stevim"
 
-# Registered with --cmd (before the config), and scheduled, so it runs after all VimEnter
-# handlers, including the config's own.
-check='autocmd VimEnter * ++once lua vim.schedule(function()
+# Registered with -c, so after the config's own VimEnter handlers; then waits a moment so
+# work those handlers scheduled has run too.
+check='autocmd VimEnter * ++once lua vim.defer_fn(function()
+	local problems = {}
+	local lock = vim.json.decode(table.concat(vim.fn.readfile(vim.fn.stdpath("config") .. "/nvim-pack-lock.json"), "\n"))
+	local installed = {}
+	-- what is checked out on disk (vim.pack.get().rev reports the lockfile revision)
+	for _, p in ipairs(vim.pack.get()) do
+		installed[p.spec.name] = vim.trim(vim.system({ "git", "-C", p.path, "rev-parse", "HEAD" }, { text = true }):wait().stdout or "")
+	end
+	for name, entry in pairs(lock.plugins) do
+		if installed[name] ~= entry.rev then
+			problems[#problems + 1] = ("plugin %s: lockfile %s, installed %s"):format(name, entry.rev:sub(1, 8), (installed[name] or "missing"):sub(1, 8))
+		end
+	end
+	if #problems > 0 then
+		table.sort(problems)
+		problems[#problems + 1] = "fix: :lua vim.pack.update(nil, { offline = true, target = \"lockfile\" })"
+	end
 	local msgs = vim.trim(vim.api.nvim_exec2("messages", { output = true }).output)
 	if msgs ~= "" or vim.v.errmsg ~= "" then
-		io.stderr:write("messages:\n" .. msgs .. "\nv:errmsg: " .. vim.v.errmsg .. "\n")
+		problems[#problems + 1] = "messages:\n" .. msgs .. "\nv:errmsg: " .. vim.v.errmsg
+	end
+	if #problems > 0 then
+		io.stderr:write(table.concat(problems, "\n") .. "\n")
 		vim.cmd("cquit 1")
 	end
 	vim.cmd("qall!")
-end)'
+end, 200)'
 
-out=$(XDG_CONFIG_HOME="$cfg" NVIM_APPNAME=stevim timeout 60 nvim --headless --cmd "$check" "$@" 2>&1)
+out=$(XDG_CONFIG_HOME="$cfg" NVIM_APPNAME=stevim timeout 60 nvim --headless "$@" -c "$check" 2>&1)
 status=$?
 
 if [[ $status -ne 0 || -n "$out" ]]; then
