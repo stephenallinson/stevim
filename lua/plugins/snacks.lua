@@ -22,14 +22,22 @@ local function new_note()
 	end)
 end
 
--- The dashboard menu: snacks' normal key entries (description left, key right), with a
--- line between rows so each key lines up with its entry by eye.
+-- The dashboard menu: snacks' layout (description left, key right), each row underlined
+-- in faint grey so the key lines up with its entry. The padding is part of each piece's
+-- text, so the underline runs the full row. Colours: SnacksDashboardRow* in the colorscheme.
 local function menu(entries)
-	local rule = { align = "center", text = { { ("─"):rep(60), hl = "dir" } } } -- 60 = dashboard width
-	local items = { padding = 1, rule }
+	local items = { padding = 1, gap = 1 }
 	for _, e in ipairs(entries) do
-		items[#items + 1] = { icon = e[1], desc = e[2], key = e[3], action = e[4] }
-		items[#items + 1] = rule
+		items[#items + 1] = {
+			key = e[3],
+			action = e[4],
+			align = "center",
+			text = {
+				{ e[1], hl = "SnacksDashboardRowIcon", width = 3 },
+				{ e[2], hl = "SnacksDashboardRowDesc", width = 56 }, -- 3 + 56 + 1 = dashboard width 60
+				{ e[3], hl = "SnacksDashboardRowKey" },
+			},
+		}
 	end
 	return items
 end

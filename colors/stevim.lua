@@ -372,6 +372,10 @@ local groups = {
 	SnacksDashboardIcon = { fg = p.cyan },
 	SnacksDashboardKey = { fg = p.blue },
 	SnacksDashboardSpecial = { fg = p.dark_red, bold = true },
+	-- dashboard menu rows (plugins/snacks.lua): underlined, so each key lines up with its entry
+	SnacksDashboardRowIcon = { fg = p.cyan, sp = p.grey, underline = true },
+	SnacksDashboardRowDesc = { fg = p.cyan, sp = p.grey, underline = true },
+	SnacksDashboardRowKey = { fg = p.blue, sp = p.grey, underline = true },
 	SnacksDiffLabel = { fg = p.cyan, bold = true },
 	SnacksFooterDesc = { link = "SnacksProfilerBadgeInfo" },
 	SnacksFooterKey = { link = "SnacksProfilerIconInfo" },
