@@ -22,31 +22,14 @@ local function new_note()
 	end)
 end
 
--- The dashboard menu as a table with row lines, so each key lines up with its entry:
---   ╭──────────────────────┬───╮
---   │  New file           │ n │
---   ├──────────────────────┼───┤
+-- The dashboard menu: snacks' normal key entries (description left, key right), with a
+-- line between rows so each key lines up with its entry by eye.
 local function menu(entries)
-	local w = 22 -- description column
-	local function line(l, m, r)
-		return { align = "center", text = { { l .. ("─"):rep(w + 4) .. m .. "───" .. r, hl = "dir" } } }
-	end
-	local items = { padding = 1, line("╭", "┬", "╮") }
-	for i, e in ipairs(entries) do
-		items[#items + 1] = {
-			key = e[3],
-			action = e[4],
-			align = "center",
-			text = {
-				{ "│ ", hl = "dir" },
-				{ e[1], hl = "icon", width = 3 },
-				{ e[2], hl = "desc", width = w },
-				{ "│ ", hl = "dir" },
-				{ e[3], hl = "key" },
-				{ " │", hl = "dir" },
-			},
-		}
-		items[#items + 1] = i < #entries and line("├", "┼", "┤") or line("╰", "┴", "╯")
+	local rule = { align = "center", text = { { ("─"):rep(60), hl = "dir" } } } -- 60 = dashboard width
+	local items = { padding = 1, rule }
+	for _, e in ipairs(entries) do
+		items[#items + 1] = { icon = e[1], desc = e[2], key = e[3], action = e[4] }
+		items[#items + 1] = rule
 	end
 	return items
 end
