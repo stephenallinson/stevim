@@ -2,7 +2,8 @@
 -- (ui.enable = false). Inside the vault, notes get obsidian's built-in language server, so
 -- the usual keys work on links: gd follow, grr backlinks, grn rename note (updates links),
 -- <CR> follows a link or toggles a checkbox, ]o / [o next/prev link. Vim's own gf is untouched.
---   anywhere:    <leader>on new note   <leader>of search notes   <leader>oq quick switch
+--   anywhere:    <leader>of search notes   <leader>oq quick switch
+--   new notes: create them in oil (dashboard o opens the vault)
 --   in a note:   <leader>oo open in the Obsidian app   <leader>op paste image
 --                <leader>oc cycle checkbox
 require("config.pack").add({ { src = "obsidian-nvim/obsidian.nvim", version = vim.version.range("*") } })
@@ -18,7 +19,6 @@ require("obsidian").setup({
 })
 
 local map = vim.keymap.set
-map("n", "<leader>on", "<cmd>Obsidian new<CR>", { desc = "New note" })
 map("n", "<leader>of", "<cmd>Obsidian search<CR>", { desc = "Search notes" })
 map("n", "<leader>oq", "<cmd>Obsidian quick_switch<CR>", { desc = "Quick switch note" })
 
