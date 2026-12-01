@@ -23,6 +23,12 @@ map("v", "K", ":m '<-2<CR>gv=gv", { silent = true, desc = "Move lines up" })
 map("v", "<", "<gv")
 map("v", ">", ">gv")
 map("x", "p", "P", { desc = "Paste without yanking the replaced text" })
+-- With clipboard=unnamedplus every delete overwrites the clipboard. Small edits shouldn't:
+-- x/X and c (cc, ciw, cw, C...) use the black hole register. y yanks and d still cuts.
+map("n", "x", '"_x', { desc = "Delete char (keep clipboard)" })
+map("n", "X", '"_X', { desc = "Delete char before (keep clipboard)" })
+map({ "n", "x" }, "c", '"_c', { desc = "Change (keep clipboard)" })
+map({ "n", "x" }, "C", '"_C', { desc = "Change to end (keep clipboard)" })
 
 -- Indent with F10/F11
 map("n", "<F10>", "<<")
