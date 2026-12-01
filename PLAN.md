@@ -196,12 +196,13 @@ The repo is **public**, so the README has no hostnames, IPs, or paths from the v
 
 Verify against primary sources when the relevant phase starts. Never assume.
 
-- 7c: cloak on 0.12: conceal and extmarks still render, and snacks picker previews of `.env` (see 7c).
 - 7e: Neovim 0.12's way to restore plugins to the lockfile after a revert (`:help vim.pack`), for the rollback section.
 
 ## Session log
 
 Newest first. One or two lines: what was done, and what's next.
+
+- 2026-12-01: Phase 7c done: cloak.nvim (`lua/plugins/cloak.lua`, 648aca6, plain Lua overlay extmarks, fine on 0.12). Stephen's patterns, X x40, `cloak_on_leave`; `<leader>uc` toggle, `<leader>uC` reveal line. Cloak only marks buffer 0, so snacks previews leaked: wrapped `Snacks.picker.preview.file` (sources resolve it by name at picker start, `config/init.lua:199`) to uncloak/recloak inside the preview window. Checked in tmux: file, reveal, toggle, preview of an unloaded `.env` cloaked, next file in the reused preview buffer clean. Still visible: grep result lines when searching hidden files (`.env` is hidden and usually git-ignored, so not searched by default). Next: 7d (sessions).
 
 - 2026-12-01: Phase 7b done: trouble (main @ bd67efe) + todo-comments v1.5.0 in `lua/plugins/diagnostics.lua`. Keys `<leader>xx/xX/xq/xl/xR/xt`, `]t`/`[t`, `<leader>st` (picker wrapper `pick.todo` -> snacks `todo_comments`; todo-comments' own `pick()` asks for a `todo` source that doesn't exist, `config.lua:137` registers `todo_comments`). Old v2 `position/height` dropped: v3 defaults to bottom, 10 lines (`view/window.lua:150`). Colours are the exact Flexoki shades (added `dark_blue`, `magenta` to the palette). Checked in tmux: panels, todo picker, highlights, `]t`; which-key health clean. Next: 7c (cloak).
 

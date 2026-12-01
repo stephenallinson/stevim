@@ -9,6 +9,10 @@
       "rev": "574ccf195a8e7627bc5b57f6c0c252844837fbee",
       "src": "https://github.com/j-morano/buffer_manager.nvim"
     },
+    "cloak.nvim": {
+      "rev": "648aca6d33ec011dc3166e7af3b38820d01a71e4",
+      "src": "https://github.com/laytan/cloak.nvim"
+    },
     "conform.nvim": {
       "rev": "016802de402556da54c36bd7359b441266b01cdd",
       "src": "https://github.com/stevearc/conform.nvim"
