@@ -96,6 +96,10 @@ vim.api.nvim_create_autocmd("LspAttach", {
 		if client.name == "ruff" then
 			client.server_capabilities.hoverProvider = false
 		end
-		vim.keymap.set("n", "gd", vim.lsp.buf.definition, { buffer = ev.buf, desc = "Go to definition" })
+		-- Only for servers that can answer it: Harper attaches to plain markdown and can't,
+		-- and then Vim's own gd is the better key. Obsidian's server can (links in the vault).
+		if client:supports_method("textDocument/definition", ev.buf) then
+			vim.keymap.set("n", "gd", vim.lsp.buf.definition, { buffer = ev.buf, desc = "Go to definition" })
+		end
 	end,
 })
