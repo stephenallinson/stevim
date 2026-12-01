@@ -1,11 +1,11 @@
--- vim.pack setup: build hooks and a helper for adding plugins.
--- Plugins are pinned in nvim-pack-lock.json. Update monthly, on purpose:
---   :lua vim.pack.update()              review in the new tab, :write to apply, :quit to cancel
---   :lua vim.pack.update(nil, { offline = true })   just show the current state
--- Then commit nvim-pack-lock.json. See :help vim.pack.
+-- Plugin management with vim.pack: build steps, and a helper for adding plugins.
+-- Every plugin is pinned in nvim-pack-lock.json. Update once a month, on purpose:
+--   :lua vim.pack.update()   review the changes in the new tab; :write applies, :quit cancels
+--   :lua vim.pack.update(nil, { offline = true })   only show what is installed
+-- Then run scripts/smoke and commit nvim-pack-lock.json. See :help vim.pack.
 
--- Build steps after install/update. Defined before any vim.pack.add() so they also
--- run when plugins are installed from the lockfile on a new machine.
+-- Build steps after a plugin is installed or updated. Defined before any vim.pack.add(), so
+-- they also run when a new machine installs everything from the lockfile.
 vim.api.nvim_create_autocmd("PackChanged", {
 	group = vim.api.nvim_create_augroup("stevim_pack_build", { clear = true }),
 	callback = function(ev)
@@ -25,8 +25,8 @@ vim.api.nvim_create_autocmd("PackChanged", {
 
 local M = {}
 
---- Add plugins from GitHub. Each item is "owner/repo" or a vim.pack.Spec with `src = "owner/repo"`.
---- Installs without the confirmation prompt: plugins only get added by editing this config.
+--- Add plugins from GitHub. Each item is "owner/repo" or a vim.pack.Spec with src = "owner/repo".
+--- Skips vim.pack's confirmation prompt: plugins are only ever added by editing this config.
 ---@param specs (string|vim.pack.Spec)[]
 function M.add(specs)
 	local full = {}

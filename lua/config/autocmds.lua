@@ -1,9 +1,12 @@
+-- Autocommands that don't belong to a plugin. Groups are named stevim_<name>, so
+-- :autocmd stevim_<name> shows one of them.
 local function augroup(name)
 	return vim.api.nvim_create_augroup("stevim_" .. name, { clear = true })
 end
 local autocmd = vim.api.nvim_create_autocmd
 
--- New lines don't continue comments (runs after ftplugins, which would re-add it)
+-- Enter or o on a comment line doesn't start another comment. Runs on BufWinEnter because
+-- filetype plugins would otherwise switch it back on.
 autocmd("BufWinEnter", {
 	group = augroup("no_comment_continuation"),
 	callback = function()
@@ -11,7 +14,7 @@ autocmd("BufWinEnter", {
 	end,
 })
 
--- q closes utility windows
+-- q closes help, man pages, checkhealth and similar windows; they stay out of the buffer list
 autocmd("FileType", {
 	group = augroup("q_to_close"),
 	pattern = { "checkhealth", "git", "help", "lspinfo", "man", "qf", "query", "startuptime" },
@@ -33,7 +36,7 @@ autocmd("FileType", {
 	end,
 })
 
--- Close the command-line window (q:) straight away; it usually opens from a typo of :q
+-- Close the command-line window (q:) straight away: it is almost always a mistyped :q
 autocmd("CmdwinEnter", {
 	group = augroup("close_cmdwin"),
 	command = "quit",
@@ -67,7 +70,7 @@ autocmd("TextYankPost", {
 	end,
 })
 
--- Prose settings for markdown and commit messages
+-- Markdown and commit messages: wrap at word boundaries, hide markup, no line-length guide
 autocmd("FileType", {
 	group = augroup("prose"),
 	pattern = { "gitcommit", "markdown" },
@@ -80,8 +83,8 @@ autocmd("FileType", {
 	end,
 })
 
--- Save markdown when Neovim loses focus (works with obsidian-sync). Not on BufLeave:
--- that fires on :q! and :bd! too, which would write the changes you meant to discard.
+-- Save markdown when Neovim loses focus, so Obsidian Sync picks up the change. Not on BufLeave:
+-- that also fires on :q! and :bd!, and would save changes you meant to throw away.
 autocmd("FocusLost", {
 	group = augroup("markdown_autosave"),
 	pattern = "*.md",
@@ -108,7 +111,7 @@ autocmd("BufReadPost", {
 	end,
 })
 
--- Show quotes in JSON
+-- JSON: show the quotes, which conceal would otherwise hide
 autocmd("FileType", {
 	group = augroup("json_conceal"),
 	pattern = { "json", "jsonc", "json5" },
@@ -117,7 +120,7 @@ autocmd("FileType", {
 	end,
 })
 
--- Terminal buffers: no line numbers, <Esc><Esc> leaves terminal mode
+-- Terminal windows: no line numbers, and <Esc><Esc> returns to normal mode
 autocmd("TermOpen", {
 	group = augroup("terminal"),
 	callback = function(ev)

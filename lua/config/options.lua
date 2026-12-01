@@ -1,3 +1,4 @@
+-- Editor options. Settings that belong to a plugin live in that plugin's file.
 local opt = vim.opt
 
 -- Line numbers and cursor
@@ -25,7 +26,7 @@ opt.ignorecase = true
 opt.smartcase = true
 opt.inccommand = "split" -- live preview of :s in a split
 
--- Files and undo: persistent undo in stdpath("state"), separate from LazyVim
+-- Files: no swap or backup files. Undo history survives restarts (~/.local/state/nvim/undo).
 opt.swapfile = false
 opt.backup = false
 opt.undofile = true
@@ -33,21 +34,23 @@ opt.undofile = true
 -- System integration
 opt.shell = "/usr/bin/fish"
 opt.mouse = "a"
-opt.clipboard = "unnamedplus" -- every yank and delete goes to the system clipboard
+-- Yanks and deletes use the system clipboard; x and c don't (keymaps.lua)
+opt.clipboard = "unnamedplus"
 
 -- UI
 opt.termguicolors = true
 opt.showmode = false -- the statusline shows the mode
-opt.showtabline = 1
+opt.showtabline = 1 -- tab labels only when there are two or more tabs (Neovim's default)
 opt.splitbelow = true
 opt.splitright = true
-opt.winborder = "rounded" -- border on all floating windows (hover, signature, diagnostics)
-opt.conceallevel = 1
+opt.winborder = "rounded" -- the one place borders are set: every floating window uses it
+opt.conceallevel = 1 -- hidden markup leaves one character behind; markdown uses 2 (autocmds.lua)
 opt.virtualedit = "block" -- visual block can extend past line ends
-opt.updatetime = 50
-opt.isfname:append("@-@")
+opt.updatetime = 50 -- CursorHold after 50 ms, so things that wait for it react quickly
+opt.isfname:append("@-@") -- gf treats @ as part of a path (node_modules/@scope/pkg)
 
--- Spelling is off by default (too strict for notes); toggle with <leader>us
+-- Vim's own spell checker stays off: Harper checks prose instead (plugins/lsp.lua).
+-- <leader>us turns Vim's on for the current window.
 opt.spelllang = "en_us"
 
 -- Docker compose files get their own filetype, for the compose language server

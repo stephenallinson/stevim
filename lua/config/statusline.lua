@@ -1,14 +1,16 @@
--- Statusline: hand-written, one global line (laststatus=3). The file path and breadcrumbs
--- live in each window's winbar (dropbar), so this line is for mode, git, diagnostics and
--- anything unusual about the buffer or the config.
+-- Statusline: hand-written, one line for the whole screen (laststatus=3). File paths and
+-- breadcrumbs are in each window's winbar (dropbar), so this line shows the mode, git,
+-- diagnostics, and anything unusual about the current buffer or the config.
 --
 --  NORMAL │  main +3 ~1 -2 │  2  1      REC @q  fmt off  spell  latin1  [3/12]  pyright 40%  │ 42:7 │ 63%
 --
--- Exceptions only appear when they apply. Colours: Stl* groups in colors/stevim.lua.
--- `%#Grp#` draws over StatusLine, not over the previous group, so a coloured item inside
--- the git section needs its own group with the section background (StlAdded etc.).
+-- The items in the middle only appear when they apply. Colours are the Stl* groups in
+-- colors/stevim.lua. A `%#Group#` item is drawn over StatusLine, not over the section it
+-- sits in, so coloured text inside the git section needs a group that carries that
+-- section's background (StlAdded, StlChanged, StlRemoved).
 local M = {}
 
+-- Label and colour group for each mode code from nvim_get_mode() (\22 is CTRL-V, \19 CTRL-S)
 local modes = {
 	n = { "NORMAL", "Normal" },
 	no = { "O-PENDING", "Normal" },
@@ -32,11 +34,12 @@ local function mode()
 	return entry[1], "%#StlMode" .. entry[2] .. "#"
 end
 
+-- % is special in a statusline, so text that may contain one (a branch name) doubles it
 local function esc(s)
 	return (s:gsub("%%", "%%%%"))
 end
 
--- Branch and diff counts, from gitsigns' buffer variables (empty until gitsigns is in).
+-- Branch and diff counts, from the buffer variables gitsigns sets
 local function git()
 	local head = vim.b.gitsigns_head
 	if not head or head == "" then
@@ -53,7 +56,7 @@ local function git()
 	return table.concat(out, " ")
 end
 
--- Error/warning/info/hint counts, using the same icons as the sign column.
+-- Error, warning, info and hint counts, with the same icons as the sign column
 local function diagnostics()
 	local counts = vim.diagnostic.count(0)
 	local signs = vim.diagnostic.config().signs
@@ -72,7 +75,7 @@ local function diagnostics()
 	return #out > 0 and table.concat(out, " ") .. "%#StatusLine#" or ""
 end
 
--- LSP progress: latest report per client, cleared when the server says it's done.
+-- Language server progress: the latest percentage per server, cleared when it reports done
 local progress = {}
 vim.api.nvim_create_autocmd("LspProgress", {
 	group = vim.api.nvim_create_augroup("stevim_statusline_lsp", { clear = true }),
@@ -87,10 +90,11 @@ vim.api.nvim_create_autocmd("LspProgress", {
 	end,
 })
 
--- Search count ([3/12]) while the cursor is on a match. ui2 puts it in the cmdline row,
--- which is hidden (cmdheight=0), so it lives here (ui2/messages.lua, kind search_count).
--- searchcount() scans the whole buffer, so: only call it when a match starts at the cursor
--- (checked on the current line only), and reuse the result until pattern, text or cursor change.
+-- Search count ([3/12]) while the cursor is on a match. ui2 shows it in the command-line row,
+-- which is hidden (cmdheight=0), so it lives here instead.
+-- searchcount() scans the whole buffer, which is slow in big files. So it only runs when a
+-- match starts at the cursor (a check limited to the current line), and the result is
+-- reused until the pattern, the text or the cursor changes.
 local last_key, last_count
 local function search_count()
 	local pat = vim.fn.getreg("/")
@@ -98,7 +102,7 @@ local function search_count()
 		return nil
 	end
 	local row, col = unpack(vim.api.nvim_win_get_cursor(0))
-	-- stopline = this line (0 would mean no limit, so never pass it)
+	-- Search only this line. A stopline of 0 would mean no limit, hence the max().
 	local ok, pos = pcall(vim.fn.searchpos, pat, "cnW", math.max(row, 1))
 	if not ok or pos[1] ~= row or pos[2] ~= col + 1 then
 		return nil
@@ -107,8 +111,8 @@ local function search_count()
 	if key ~= last_key then
 		local okc, sc = pcall(vim.fn.searchcount, { maxcount = 999, timeout = 50 })
 		last_key, last_count = key, nil
-		-- incomplete: 1 = timed out (show nothing), 2 = stopped at maxcount, where the numbers
-		-- read maxcount + 1 (:help searchcount())
+		-- incomplete is 1 when counting timed out (show nothing) and 2 when it stopped at
+		-- maxcount, where the numbers read maxcount + 1 (:help searchcount())
 		if okc and sc.total > 0 and sc.incomplete ~= 1 then
 			local function n(v)
 				return v > sc.maxcount and (">" .. sc.maxcount) or tostring(v)
@@ -119,7 +123,9 @@ local function search_count()
 	return last_count
 end
 
--- Things worth noticing because they're not the usual state.
+-- Things worth noticing because they aren't the usual state: recording a macro, format on
+-- save off, spell on, an unusual encoding or line ending, search count, a busy buffer,
+-- and language servers still starting up.
 local function exceptions()
 	local out = {}
 	local reg = vim.fn.reg_recording()
@@ -153,6 +159,8 @@ local function exceptions()
 	return table.concat(out, "  ")
 end
 
+-- Left: mode, git, diagnostics. Right: the exceptions above, a terminal's exit code,
+-- line:column, and how far through the file you are.
 function M.render()
 	local name, mode_hl = mode()
 	local left = { mode_hl, " ", name, " " }
@@ -171,10 +179,10 @@ end
 vim.o.laststatus = 3
 vim.o.statusline = "%!v:lua.require'config.statusline'.render()"
 
--- Redraw on changes the statusline doesn't otherwise notice.
+-- Redraw for changes Neovim doesn't redraw the statusline for on its own
 local group = vim.api.nvim_create_augroup("stevim_statusline", { clear = true })
 local function redraw()
-	vim.schedule(vim.cmd.redrawstatus) -- reg_recording() updates after RecordingLeave
+	vim.schedule(vim.cmd.redrawstatus) -- scheduled: reg_recording() only updates after RecordingLeave
 end
 vim.api.nvim_create_autocmd({ "ModeChanged", "RecordingEnter", "RecordingLeave" }, { group = group, callback = redraw })
 -- gitsigns updates its counts without redrawing (gitsigns/status.lua)
