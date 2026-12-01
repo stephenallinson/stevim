@@ -47,6 +47,7 @@ One to three short sessions per phase. Every session ends with `nvim` booting cl
 - [x] **4. UI**: statusline, breadcrumbs, gitsigns, messages (ui2), dashboard.
 - [x] **5. Writing**: render-markdown, obsidian, spell (Harper).
 - [x] **6. Switchover**: `~/.config/nvim` → this repo, LazyVim kept as `lv`, yadm leaves the nvim config alone.
+- [ ] **7. Nice-to-haves** (proposal below, approved 2026-12-01): YAML/compose tooling, trouble + todo-comments, cloak, sessions, README. One step per session, in that order.
 
 ## MVP
 
@@ -78,15 +79,133 @@ _Filled in by the Phase 0 interview: what has to work before Stephen uses `sv` d
 - Keep cloak and sessions (persistence). Drop project.nvim, screenkey/showkeys, pomo, tabby/bufferline, telescope and its extensions, nvim-snippets/friendly-snippets, lazygit.nvim.
 - Debugging and testing (dap, neotest): dropped entirely. Stephen never uses them in Neovim.
 
+## Phase 7 proposal (draft, 2026-12-01)
+
+Stephen asked for these on 2026-12-01. Each **Rec** is the default he can accept in one
+word. Facts were checked on 2026-12-01; sources are linked.
+
+**Approved by Stephen (2026-12-01, round 1):** plain YAML is formatted with yamlfmt;
+compose uses Docker's server, which is also its only formatter; sessions use persistence.nvim
+with manual restore; cloak goes on `<leader>uc` / `<leader>uC`. Round 2: trouble as proposed **plus `<leader>xR`**
+(LSP references in trouble); todo-comments as proposed; README outline as proposed, written
+last. Round 3: Dockerfiles run **both** servers, as Docker's README
+describes (dockerls + Docker's server with `removeOverlappingIssues`). Proposal approved.
+
+### 7a. YAML and compose: separate tooling
+
+**What's wrong today** (reproduced on a sample `compose.yaml` with the installed tools):
+- **yamlfix (formatter on every `.yaml`) rewrites files.** On save it added `---` at the top (`explicit_start` defaults to true), turned block lists into inline lists (`sequence_style` defaults to flow), and removed quotes: `"8080:80"` became `8080:80`. Removing quotes from ports is risky: YAML 1.1 reads unquoted `xx:yy` with numbers under 60 as base-60 numbers (`22:22` becomes 1342), which is why Compose docs quote ports. Defaults per [yamlfix docs](https://lyz-code.github.io/yamlfix/).
+- **yamllint's default rules ask for `---` too**: `missing document start "---" (document-start)`, and they flag `on:` in GitHub workflows as a `truthy` value.
+- **Plain YAML has no language server.** We only have yamllint, so there's no schema validation, completion or hover.
+- **The compose server.** Microsoft's `compose-language-service` repo was archived in July 2026 (GitHub API: `archived: true`, last push 2026-07-20). Its 1.0.0 changelog (28 July 2026) says the code "has been relocated to microsoft/vscode-containers", where it lives on inside the VS Code extension, so the standalone npm package is effectively frozen ([CHANGELOG](https://unpkg.com/@microsoft/compose-language-service@1.0.0/CHANGELOG.md)). Docker's [docker-language-server](https://github.com/docker/docker-language-server) (v0.20.2, 2026-11-19, in Mason as `docker-language-server`, config in nvim-lspconfig as `docker_language_server`) is maintained and does more: completion, hover, diagnostics, formatting, rename, go-to-definition, document links to images, and inlay hints.
+
+**The proposal:**
+
+| | Plain YAML (`yaml`) | Compose (`yaml.docker-compose`, already set by filename in `options.lua`) |
+|---|---|---|
+| Language server | **Add yamlls** (`yaml-language-server`). Uses SchemaStore schemas by default (GitHub workflows and other known files). Its own formatter is turned off because conform formats. | **docker_language_server replaces docker_compose_language_service.** Set telemetry to `"off"`: it's **on by default** ([TELEMETRY.md](https://github.com/docker/docker-language-server/blob/main/TELEMETRY.md)), and it's turned off with `init_options = { telemetry = "off" }`. yamlls **does not** attach to compose files, so the schema isn't checked twice. |
+| Format on save | **yamlfmt replaces yamlfix**, with a config file in this repo: no `---` (`include_document_start` defaults to false), keep blank lines (`retain_line_breaks_single`), no line wrapping. It leaves quotes and list style alone. | **The Docker server formats compose files**, and only it. Its compose formatter only fixes indentation and comment alignment (`internal/compose/formatting.go`): it never touches quotes, lists or `---`. |
+| Lint | yamllint, using a config file in this repo: `document-start` off, `truthy` doesn't check keys (`on:` is fine), no line-length limit. | Same yamllint config. |
+| Code actions (`gra`) | yamlls quick fixes | Docker server fixes that come attached to its diagnostics |
+
+**Project overrides, without adding files to projects:** both config files live in this repo (`tools/yamllint.yaml`, `tools/yamlfmt.yaml`).
+- **yamllint:** we point the `YAMLLINT_CONFIG_FILE` environment variable at our file. yamllint only falls back to it when the project has no `.yamllint` of its own (checked in yamllint 1.38's `cli.py`: the project file comes first, then `$YAMLLINT_CONFIG_FILE`, then `~/.config/yamllint/config`).
+- **yamlfmt:** we pass `-conf <ours>` only when no `.yamlfmt` is found above the file. yamlfmt's own lookup goes current directory, then parent folders, then `~/.config/yamlfmt` ([config-file.md](https://github.com/google/yamlfmt/blob/main/docs/config-file.md)).
+
+**Dockerfiles:** keep `dockerls` (completion and formatting). It's not Microsoft's: it's [rcjsuen/dockerfile-language-server](https://github.com/rcjsuen/dockerfile-language-server) by Remy Suen. The repo isn't archived, and npm 0.15.0 came out 2025-10-15. He is also the main author of Docker's server (750 of its commits). Docker's server lists no Dockerfile completion or formatting, and its README expects you to run both side by side (`dockerfileExperimental.removeOverlappingIssues` hides duplicate warnings). The Docker server's Dockerfile extras are BuildKit lint warnings and Docker Scout image hovers, which make network calls. **Stephen's call (round 3): run both**, as Docker's README describes: Docker's server also attaches to `dockerfile` with `dockerfileExperimental.removeOverlappingIssues = true`, so dockerls keeps completion and formatting and Docker's server adds BuildKit lint and Scout hovers.
+
+**Mason changes:**
+- add `yaml-language-server`, `docker-language-server`, `yamlfmt`
+- remove `docker-compose-language-service`, `yamlfix`
+
+**Done when:** a set of sample files formats with **no change** except indentation:
+- a compose file with quoted ports, `<<: *anchor` merges, comments and blank lines
+- a GitHub workflow with `on:`
+- a plain config YAML
+
+Also:
+- `:checkhealth vim.lsp` shows yamlls on plain YAML only, and the Docker server on compose files only.
+- yamllint stops asking for `---`, and a project's own `.yamllint` wins over ours.
+
+### 7b. trouble.nvim + todo-comments.nvim (`lua/plugins/diagnostics.lua`)
+
+- **trouble** ([repo](https://github.com/folke/trouble.nvim)): the last release is v3.7.1, and the `winborder` fix (c5fd07b, 2025-10-24) only exists on `main` after that release. **Rec: track `main`** (the lockfile pins the commit anyway). Keys from Stephen's LazyVim config:
+
+  | Key | Opens |
+  |---|---|
+  | `<leader>xx` | diagnostics |
+  | `<leader>xX` | buffer diagnostics |
+  | `<leader>xq` | quickfix |
+  | `<leader>xl` | loclist |
+  | `<leader>xR` | LSP references (kept: Stephen's call, round 2) |
+
+  Changes from the old config:
+  - The old trouble call set `focus=true`. Keep it.
+  - New which-key group `x` = "trouble".
+- **todo-comments** ([repo](https://github.com/folke/todo-comments.nvim)): v1.5.0 (2025-11-10) added a snacks picker source. plenary is already installed (harpoon needs it) and `rg` is installed. Keep Stephen's keywords and patterns, but colours come from `palette.lua`, not the old Flexoki hex codes.
+
+  | Key | Does |
+  |---|---|
+  | `]t` / `[t` | next / previous todo |
+  | `<leader>st` | todo picker (snacks, through our `pick` wrapper) |
+  | `<leader>xt` | todos in trouble |
+
+  Stephen's old `<leader>tt` clashes with the `<leader>t` terminal group.
+
+### 7c. cloak.nvim (`lua/plugins/cloak.lua`)
+
+- [repo](https://github.com/laytan/cloak.nvim): the last commit is 2024-06-12, with no releases, but it's small and has no dependencies. It needs checking on 0.12 (see Open checks).
+- **Carry over Stephen's patterns:** `.env*` hides everything after `=`. `*.fish` hides `set -gx` values.
+- **Add `cloak_on_leave = true`**, so a revealed file hides again when you leave it.
+- **Rec keys:** `<leader>uc` toggle, `<leader>uC` reveal the current line only (`:CloakPreviewLine`). The old `<leader>xr` sits in trouble's `x` group.
+- **Risk:** cloak only covers Telescope previews (`cloak_telescope`). A snacks picker preview of `.env` would show secrets in plain text. Fix during implementation, either by cloaking the preview buffer or by turning off previews for `.env*`.
+
+### 7d. Sessions (nice to have)
+
+- **Rec: persistence.nvim** ([repo](https://github.com/folke/persistence.nvim)). It's what the MVP list named, and it's small.
+  - It writes only to `~/.local/state/nvim/sessions/`, never to the project.
+  - It saves on exit, and only when at least one file is open.
+  - It **never restores on its own**. We add a dashboard key `l` ("Restore session") and `<leader>qs` / `<leader>ql`.
+- **Alternative: auto-session** ([repo](https://github.com/rmagatti/auto-session)), which restores automatically when `nvim` starts with no arguments. That fights the dashboard, and it needs `suppressed_dirs` for `~` and `~/Projects`.
+- Set `sessionoptions` so sessions leave out terminals and empty buffers.
+- **Skip it** if Stephen would rather not have sessions. Nothing else depends on it.
+
+### 7e. README.md (last, so it documents the finished config)
+
+The outline draws on kickstart (install by platform, dependency list, first-start steps), MiniMax ("What it is not", updating with a backup step) and LazyVim (file layout, how to configure):
+
+1. **What is stevim**: one paragraph, plus what it is not (not a distro, no lazy-loading, nothing updates itself).
+2. **Requirements**: Neovim ≥ 0.12, git, tree-sitter-cli ≥ 0.26.1, ripgrep, a Nerd Font, wl-clipboard, and the runtimes Mason needs (node/npm, go, python3, curl/unzip/tar). The exact list gets checked against the Mason packages we install.
+3. **Fresh install**:
+   1. back up any existing config
+   2. clone, then symlink `~/.config/nvim`
+   3. first start (vim.pack installs from the lockfile, Mason installs tools on `VimEnter`)
+   4. `:checkhealth`
+   5. `scripts/smoke`
+   6. optional: bring over undo history and shada
+4. **Common use**: a table of leader groups and the top keys (find, oil, harpoon, surround, format toggles, trouble, obsidian), plus where to find the rest (`<leader>?`, which-key).
+5. **How to customize**: a file map (`init.lua` order, `lua/config`, one `lua/plugins` file per concern, `colors/`). Recipes for adding a plugin (and the lockfile), adding a language (Mason list, `vim.lsp.enable`, conform, nvim-lint), and swapping the picker (`picker.lua` wrapper).
+6. **Updates: verification and changes**: the monthly routine (`vim.pack.update()`, review the lockfile diff, `:MasonToolsUpdate`, `scripts/smoke`, commit) and how to roll back (revert the lockfile commit and restore plugins).
+7. **Troubleshooting**: smoke test, `:checkhealth`, the `lv` fallback, and known gotchas (tools install on `VimEnter`, test ui2 in tmux).
+8. **Credits**: kickstart, MiniMax, LazyVim.
+
+The repo is **public**, so the README has no hostnames, IPs, or paths from the vault or homelab.
+
 ## Open checks
 
 Verify against primary sources when the relevant phase starts. Never assume.
 
-- None right now.
+- 7a: run yamlfmt (from Mason) on the sample files and confirm it leaves quotes and list style alone. A test install outside Mason was blocked this session.
+- 7a: check that conform passes a per-filetype `lsp_format = "prefer"` plus an LSP `filter` through for `yaml.docker-compose`. Conform matches the whole compound filetype first (`conform/init.lua:229`).
+- 7a: confirm docker_language_server attaches with `telemetry = "off"` (look for it in the `initialize` params in the LSP log), and that its rename and hover work in compose files.
+- 7c: cloak on 0.12: conceal and extmarks still render, and snacks picker previews of `.env` (see 7c).
+- 7e: Neovim 0.12's way to restore plugins to the lockfile after a revert (`:help vim.pack`), for the rollback section.
 
 ## Session log
 
 Newest first. One or two lines: what was done, and what's next.
+
+- 2026-12-01: Drafted the Phase 7 proposal (YAML/compose split, trouble + todo-comments, cloak, sessions, README). No code changes. Reproduced the YAML problems: yamlfix adds `---`, removes quotes from ports and makes lists inline; yamllint's defaults ask for `---`. Microsoft's compose repo was archived in July 2026 (the code moved into vscode-containers), so we switch to Docker's server. Stephen approved rounds 1 and 2. The Dockerfile server is still open. Next: 7a.
 
 - 2026-11-30: Phase 6 done: the swap. LazyVim moved to `nvim-lazyvim` (config, data, state, cache; fish alias `lv`, checked it starts). `~/.config/nvim` symlinked to this repo; plain `nvim` installed fresh from the lockfile (21 plugins, 19 mason tools, 23 parsers; a rename was unsafe: lua-language-server and treesitter queries hold absolute stevim paths). Copied LazyVim's undo history (206 files from ~/.vim/undodir) and shada into ~/.local/state/nvim. Smoke now targets plain nvim. `sv` alias and ~/.config/stevim removed; ~/.local/share|state|cache/stevim left for Stephen to delete. Removed a stray `v:null` file committed in 05d79a2. yadm doesn't track the nvim config (fish config.fish edited, not committed). Next: daily use; monthly `vim.pack.update()`.
 - 2026-12-01: Harper: spelling hints for deliberate-looking words are filtered in a `publishDiagnostics` handler (word has a digit, is all caps, or has an inner capital: EC2, AMI, AgcoBaleLink); Harper itself has no such option (spell_check.rs only adjusts suggestion case). Also turned off UseTitleCase (Stephen's headings are sentence case). Checked on a sample note: tech words hidden, `recieve`/repeated word/plain unknown names still flagged.
