@@ -87,6 +87,30 @@ vim.api.nvim_create_autocmd("LspProgress", {
 	end,
 })
 
+-- Search count ([3/12]) while the cursor is on a match. ui2 puts it in the cmdline row,
+-- which is hidden (cmdheight=0), so it lives here (ui2/messages.lua, kind search_count).
+-- searchcount() scans the whole buffer, so: only call it when a match starts at the cursor
+-- (checked on the current line only), and reuse the result until pattern, text or cursor change.
+local last_key, last_count
+local function search_count()
+	local pat = vim.fn.getreg("/")
+	if pat == "" then
+		return nil
+	end
+	local row, col = unpack(vim.api.nvim_win_get_cursor(0))
+	-- stopline = this line (0 would mean no limit, so never pass it)
+	local ok, pos = pcall(vim.fn.searchpos, pat, "cnW", math.max(row, 1))
+	if not ok or pos[1] ~= row or pos[2] ~= col + 1 then
+		return nil
+	end
+	local key = table.concat({ pat, vim.api.nvim_get_current_buf(), vim.b.changedtick, row, col }, "\0")
+	if key ~= last_key then
+		local okc, sc = pcall(vim.fn.searchcount, { maxcount = 999, timeout = 50 })
+		last_key, last_count = key, okc and sc.total > 0 and ("[%d/%d]"):format(sc.current, sc.total) or nil
+	end
+	return last_count
+end
+
 -- Things worth noticing because they're not the usual state.
 local function exceptions()
 	local out = {}
@@ -108,13 +132,9 @@ local function exceptions()
 	if vim.bo.fileformat ~= "unix" then
 		out[#out + 1] = "%#StlNotice#" .. vim.bo.fileformat .. "%#StatusLine#"
 	end
-	-- Search count while the cursor is on a match. ui2 puts it in the cmdline row, which
-	-- is hidden (cmdheight=0), so it lives here (ui2/messages.lua, kind search_count).
-	if vim.fn.getreg("/") ~= "" then
-		local ok, sc = pcall(vim.fn.searchcount, { maxcount = 999, timeout = 50 })
-		if ok and sc.exact_match == 1 and sc.total > 0 then
-			out[#out + 1] = ("[%d/%d]"):format(sc.current, sc.total)
-		end
+	local count = search_count()
+	if count then
+		out[#out + 1] = count
 	end
 	if vim.bo.busy > 0 then
 		out[#out + 1] = "◐"
