@@ -22,6 +22,35 @@ local function new_note()
 	end)
 end
 
+-- The dashboard menu as a table with row lines, so each key lines up with its entry:
+--   ╭──────────────────────┬───╮
+--   │  New file           │ n │
+--   ├──────────────────────┼───┤
+local function menu(entries)
+	local w = 22 -- description column
+	local function line(l, m, r)
+		return { align = "center", text = { { l .. ("─"):rep(w + 4) .. m .. "───" .. r, hl = "dir" } } }
+	end
+	local items = { padding = 1, line("╭", "┬", "╮") }
+	for i, e in ipairs(entries) do
+		items[#items + 1] = {
+			key = e[3],
+			action = e[4],
+			align = "center",
+			text = {
+				{ "│ ", hl = "dir" },
+				{ e[1], hl = "icon", width = 3 },
+				{ e[2], hl = "desc", width = w },
+				{ "│ ", hl = "dir" },
+				{ e[3], hl = "key" },
+				{ " │", hl = "dir" },
+			},
+		}
+		items[#items + 1] = i < #entries and line("├", "┼", "┤") or line("╰", "┴", "╯")
+	end
+	return items
+end
+
 require("snacks").setup({
 	picker = { enabled = true },
 	image = {
@@ -38,20 +67,19 @@ require("snacks").setup({
 ╚════██║   ██║   ██╔══╝  ╚██╗ ██╔╝██║██║╚██╔╝██║
 ███████║   ██║   ███████╗ ╚████╔╝ ██║██║ ╚═╝ ██║
 ╚══════╝   ╚═╝   ╚══════╝  ╚═══╝  ╚═╝╚═╝     ╚═╝]],
-			keys = {
-				{ icon = " ", key = "n", desc = "New file", action = ":ene | startinsert" },
-				{ icon = " ", key = "f", desc = "Find file", action = pick("files") },
-				{ icon = " ", key = "r", desc = "Recent files", action = pick("recent") },
-				{ icon = " ", key = "g", desc = "Find text", action = pick("grep") },
-				{ icon = "󰠮 ", key = "o", desc = "New Obsidian note", action = new_note },
-				{ icon = " ", key = "e", desc = "Explorer", action = ":lua require('oil').open_float()" },
-				{ icon = " ", key = "c", desc = "Config", action = pick("config") },
-				{ icon = " ", key = "q", desc = "Quit", action = ":qa" },
-			},
 		},
 		sections = {
 			{ section = "header" },
-			{ section = "keys", gap = 1, padding = 1 },
+			menu({
+				{ " ", "New file", "n", ":ene | startinsert" },
+				{ " ", "Find file", "f", pick("files") },
+				{ " ", "Recent files", "r", pick("recent") },
+				{ " ", "Find text", "g", pick("grep") },
+				{ "󰠮 ", "New Obsidian note", "o", new_note },
+				{ " ", "Explorer", "e", ":lua require('oil').open_float()" },
+				{ " ", "Config", "c", pick("config") },
+				{ " ", "Quit", "q", ":qa" },
+			}),
 			{ icon = " ", title = "Recent files here", section = "recent_files", cwd = true, limit = 5, indent = 2 },
 		},
 	},
