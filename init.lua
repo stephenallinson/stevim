@@ -8,6 +8,7 @@ require("config.options")
 require("config.keymaps")
 require("config.autocmds")
 require("config.statusline")
+require("config.messages")
 
 vim.cmd.colorscheme("stevim")
 

@@ -2,7 +2,7 @@
 -- live in each window's winbar (dropbar), so this line is for mode, git, diagnostics and
 -- anything unusual about the buffer or the config.
 --
---  NORMAL │  main +3 ~1 -2 │  2  1      REC @q  fmt off  spell  latin1  pyright 40%  │ 42:7 │ 63%
+--  NORMAL │  main +3 ~1 -2 │  2  1      REC @q  fmt off  spell  latin1  [3/12]  pyright 40%  │ 42:7 │ 63%
 --
 -- Exceptions only appear when they apply. Colours: Stl* groups in colors/stevim.lua.
 -- `%#Grp#` draws over StatusLine, not over the previous group, so a coloured item inside
@@ -107,6 +107,14 @@ local function exceptions()
 	end
 	if vim.bo.fileformat ~= "unix" then
 		out[#out + 1] = "%#StlNotice#" .. vim.bo.fileformat .. "%#StatusLine#"
+	end
+	-- Search count while the cursor is on a match. ui2 puts it in the cmdline row, which
+	-- is hidden (cmdheight=0), so it lives here (ui2/messages.lua, kind search_count).
+	if vim.fn.getreg("/") ~= "" then
+		local ok, sc = pcall(vim.fn.searchcount, { maxcount = 999, timeout = 50 })
+		if ok and sc.exact_match == 1 and sc.total > 0 then
+			out[#out + 1] = ("[%d/%d]"):format(sc.current, sc.total)
+		end
 	end
 	if vim.bo.busy > 0 then
 		out[#out + 1] = "◐"

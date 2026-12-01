@@ -21,6 +21,7 @@ Settled. Revisit one only if Stephen raises it.
 | Statusline | Hand-written (`lua/config/statusline.lua`), one global line: mode, git, diagnostics, then exceptions only (recording, fmt off, spell, odd encoding/fileformat, LSP progress), position. No plugin. | Built-ins first; 0.12 statusline helpers do the hard parts. LSP progress is tracked from `LspProgress` because `vim.ui.progress_status()` only sees `Progress` events, which LSP doesn't send (runtime `lsp/handlers.lua:81`). |
 | Breadcrumbs | dropbar.nvim in each window's winbar (parent folder > file, then treesitter scopes) + nvim-treesitter-context (max 3 pinned lines, outer trimmed). | Stephen needs to see which `if`/`for` he's in, not just the function. navic/LSP symbols stop at functions. Path is just parent folder > file (`max_depth = 2`), never abbreviated like `~/c/q/config.py`. Scope list trimmed to scopes so the bar stays short. |
 | Picker coverage | Undo: snacks `undo` picker on `<leader>su` plus Neovim 0.12's built-in `:Undotree` (`packadd nvim.undotree`) on `<leader>uu`, which replaces the mbbill/undotree plugin. Images: `snacks.image` on, as in LazyVim (picker previews, image files, markdown links in a float). `registers` covers neoclip only partly (no yank history); add when missed. | Checked in snacks `picker/config/sources.lua` (2026-11-30). |
+| Messages | Neovim 0.12 `ui2` (`lua/config/messages.lua`), not noice: messages in a bottom-right float that fades after 4 s, command line stays at the bottom, `cmdheight=0`. Search count moved to the statusline (ui2 always puts it in the hidden cmdline row). | Core and maintained; noice last committed 2025-11-03 and hooks internals. Stephen wanted commands in the command line anyway. ui2 only activates with a real UI attached, so test it in a detached tmux pane (`tmux new -d` + `capture-pane`), not headless. |
 | Side-by-side | `NVIM_APPNAME=stevim`, fish alias `sv`, `~/.config/stevim` symlinked to this repo | Separate config, data, state and cache dirs, so LazyVim is untouched. `vim.pack`'s plugin dir and lockfile follow `stdpath()`. |
 
 References: [kickstart.nvim](https://github.com/nvim-lua/kickstart.nvim) (main reference,
@@ -41,7 +42,7 @@ One to three short sessions per phase. Every session ends with `sv` booting clea
 - [x] **1. Foundation**: options, keymaps and autocmds (drop anything that's now a Neovim default or duplicated), plus the colorscheme. Done when Stephen can edit a file in `sv` without missing anything basic.
 - [x] **2. Code editing**: treesitter (`main` branch), LSP (`vim.lsp.config` plus mason), completion, conform, nvim-lint. Done when Python, Go, Lua, Bash and compose files get diagnostics, completion and format-on-save, and the final colour of every character in `~/.config/qtile/config.py` (treesitter + LSP semantic tokens) matches LazyVim's. Stephen saw a mismatch on this file before treesitter and LSP were in.
 - [x] **3. Navigation**: snacks.picker (through our wrappers), oil, harpoon, buffer_manager, which-key, vim-tmux-navigator, mini.surround.
-- [ ] **4. UI**: ~~statusline~~, ~~breadcrumbs~~, ~~gitsigns~~, notifications (noice vs `ui2`), dashboard if wanted.
+- [ ] **4. UI**: ~~statusline~~, ~~breadcrumbs~~, ~~gitsigns~~, ~~messages (ui2)~~, dashboard if wanted.
 - [ ] **5. Writing**: markdown, render-markdown, obsidian, spell.
 - [ ] **6. Switchover**: `sv` becomes `~/.config/nvim`, decide how yadm fits, retire LazyVim.
 
@@ -79,12 +80,13 @@ _Filled in by the Phase 0 interview: what has to work before Stephen uses `sv` d
 
 Verify against primary sources when the relevant phase starts. Never assume.
 
-- `ui2` vs noice.
+- None right now.
 
 ## Session log
 
 Newest first. One or two lines: what was done, and what's next.
 
+- 2026-11-30: Messages: ui2 with `targets = "msg"` and `cmdheight=0`. Checked in a real TUI (detached tmux): echo lands in a rounded bottom-right float that fades, `:` shows the cmdline, `:ls` and 40-line output need no ENTER, `g<` opens the pager. Search count added to the statusline (`[3/18]` while on a match). `scripts/smoke` still catches startup messages under ui2. Next: start screen (dashboard) decision, then Phase 5.
 - 2026-11-30: Phase 3 done. mini.surround (`lua/plugins/surround.lua`) with its default `s` keys (as in Stephen's LazyVim), cheat sheet in the file header, which-key group `s` = surround. Every example in the header checked headless (`saiw"`, `saiw)`/`(`, `sd"`, `sr"'`, `srb]`, `sdnq`, `saiwf`, visual `sa]`). Vim's `s` is given up; `cl` does the same. Next: rest of Phase 4 (ui2 vs noice, dashboard).
 - 2026-11-30: Surround change moved from `sr` to `sc` (Stephen reads `r` as Vim's replace-a-character; `c` is Vim's change verb). Offered the vim-surround layout (`ys`/`ds`/`cs`); he kept the `s` prefix. Label relabelled to "Change surrounding" with `mapset()`. Re-checked `sc"'`, `scb]`.
 - 2026-11-30: Markdown: winbar shows the path only (no heading breadcrumbs) and no pinned headings (Stephen's call; the filename has to stay visible). dropbar's markdown sources = path; treesitter-context `on_attach` skips markdown. Checked: PLAN.md winbar is just `PLAN.md`, no pinned lines; qtile config.py keeps both. Obsidian is in Phase 5. Next: mini.surround (closes Phase 3).
