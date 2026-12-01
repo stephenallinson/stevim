@@ -2,7 +2,7 @@
 --   picker     fuzzy finder (see picker.lua)
 --   image      images in the terminal (Ghostty's graphics protocol; works in tmux with
 --              passthrough): picker previews, image files, markdown image links in a float
---   dashboard  start screen for a bare `sv` (no file arguments)
+--   dashboard  start screen for a bare `nvim` (no file arguments)
 require("config.pack").add({ "folke/snacks.nvim" })
 
 local function pick(name)

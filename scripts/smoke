@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Headless startup check for stevim.
-# Starts the config in this checkout (not ~/.config/stevim, so a worktree tests itself) and
+# Starts the config in this checkout (not ~/.config/nvim, so a worktree tests itself) and
 # fails if:
 #   - startup prints anything (errors, warnings, messages), including work that VimEnter
 #     handlers schedule for later (Neovim runs -c commands *before* VimEnter, :help startup);
@@ -37,11 +37,11 @@ if [[ "${1:-}" == "--self-test" ]]; then
 	exit $fail
 fi
 
-# NVIM_APPNAME=stevim reads $XDG_CONFIG_HOME/stevim: point that at this checkout.
-# Data and state stay in the usual ~/.local/share/stevim and ~/.local/state/stevim.
+# nvim reads $XDG_CONFIG_HOME/nvim: point that at this checkout.
+# Data and state stay in the usual ~/.local/share/nvim and ~/.local/state/nvim (the daily editor's).
 cfg=$(mktemp -d)
 trap 'rm -rf "$cfg"' EXIT
-ln -s "$repo" "$cfg/stevim"
+ln -s "$repo" "$cfg/nvim"
 
 # Registered with -c, so after the config's own VimEnter handlers; then waits a moment so
 # work those handlers scheduled has run too.
@@ -73,7 +73,7 @@ check='autocmd VimEnter * ++once lua vim.defer_fn(function()
 	vim.cmd("qall!")
 end, 200)'
 
-out=$(XDG_CONFIG_HOME="$cfg" NVIM_APPNAME=stevim timeout 60 nvim --headless "$@" -c "$check" 2>&1)
+out=$(XDG_CONFIG_HOME="$cfg" NVIM_APPNAME=nvim timeout 60 nvim --headless "$@" -c "$check" 2>&1)
 status=$?
 
 if [[ $status -ne 0 || -n "$out" ]]; then

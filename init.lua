@@ -1,4 +1,4 @@
--- stevim: run with `NVIM_APPNAME=stevim nvim` (alias `sv`). See PLAN.md.
+-- stevim: Stephen's Neovim config (~/.config/nvim is a symlink to this repo). See PLAN.md.
 
 -- Leader must be set before any mapping is defined.
 vim.g.mapleader = " "
