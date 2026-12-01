@@ -124,15 +124,3 @@ autocmd("TermOpen", {
 		vim.keymap.set("t", "<Esc><Esc>", [[<C-\><C-n>]], { buffer = ev.buf })
 	end,
 })
-
--- Kill terminal buffers on quit, so :qa doesn't stop to ask about them
-autocmd("QuitPre", {
-	group = augroup("close_terminals"),
-	callback = function()
-		for _, buf in ipairs(vim.api.nvim_list_bufs()) do
-			if vim.bo[buf].buftype == "terminal" then
-				vim.api.nvim_buf_delete(buf, { force = true })
-			end
-		end
-	end,
-})
