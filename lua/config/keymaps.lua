@@ -52,7 +52,19 @@ map("n", "<leader>uu", function()
 	vim.cmd.packadd("nvim.undotree")
 	require("undotree").open()
 end, { desc = "Toggle undo tree" })
-map("n", "<leader>X", "<cmd>!chmod +x %<CR>", { silent = true, desc = "Make file executable" })
+-- chmod gets the path as one argument (no shell), so spaces and ; in names are safe
+map("n", "<leader>X", function()
+	local file = vim.api.nvim_buf_get_name(0)
+	if file == "" then
+		return vim.notify("No file to make executable", vim.log.levels.WARN)
+	end
+	local result = vim.system({ "chmod", "+x", "--", file }, { text = true }):wait()
+	if result.code ~= 0 then
+		vim.notify("chmod failed: " .. vim.trim(result.stderr), vim.log.levels.ERROR)
+	else
+		vim.notify("Executable: " .. vim.fn.fnamemodify(file, ":~:."))
+	end
+end, { desc = "Make file executable" })
 map("n", "<leader>ts", function()
 	vim.cmd.new()
 	vim.cmd.wincmd("J")
