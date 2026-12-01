@@ -9,6 +9,12 @@
 require("config.pack").add({ { src = "obsidian-nvim/obsidian.nvim", version = vim.version.range("*") } })
 
 local M = { vault = vim.fn.expand("~/Documents/JCA Personal") } -- the dashboard reads this
+M.present = vim.fn.isdirectory(M.vault) == 1
+-- On a machine without the vault, skip obsidian entirely (its setup errors on a missing
+-- workspace) and the dashboard hides its vault keys.
+if not M.present then
+	return M
+end
 
 require("obsidian").setup({
 	legacy_commands = false,
