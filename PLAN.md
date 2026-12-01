@@ -42,7 +42,7 @@ One to three short sessions per phase. Every session ends with `sv` booting clea
 - [x] **1. Foundation**: options, keymaps and autocmds (drop anything that's now a Neovim default or duplicated), plus the colorscheme. Done when Stephen can edit a file in `sv` without missing anything basic.
 - [x] **2. Code editing**: treesitter (`main` branch), LSP (`vim.lsp.config` plus mason), completion, conform, nvim-lint. Done when Python, Go, Lua, Bash and compose files get diagnostics, completion and format-on-save, and the final colour of every character in `~/.config/qtile/config.py` (treesitter + LSP semantic tokens) matches LazyVim's. Stephen saw a mismatch on this file before treesitter and LSP were in.
 - [x] **3. Navigation**: snacks.picker (through our wrappers), oil, harpoon, buffer_manager, which-key, vim-tmux-navigator, mini.surround.
-- [ ] **4. UI**: ~~statusline~~, ~~breadcrumbs~~, ~~gitsigns~~, ~~messages (ui2)~~, dashboard if wanted.
+- [x] **4. UI**: statusline, breadcrumbs, gitsigns, messages (ui2), dashboard.
 - [ ] **5. Writing**: markdown, render-markdown, obsidian, spell.
 - [ ] **6. Switchover**: `sv` becomes `~/.config/nvim`, decide how yadm fits, retire LazyVim.
 
@@ -86,6 +86,7 @@ Verify against primary sources when the relevant phase starts. Never assume.
 
 Newest first. One or two lines: what was done, and what's next.
 
+- 2026-11-30: Phase 4 done. Dashboard: snacks.dashboard (no new plugin; colours already in the colorscheme). Keys: n new, f find, r recent, g grep, o new Obsidian note (prompts for a title, creates it in the vault; Phase 5 swaps in obsidian.nvim), e oil, c config, q quit, plus the 5 most recent files in the cwd. snacks setup moved to `lua/plugins/snacks.lua`; `picker.lua` returns `pick` so the dashboard uses the wrapper. Snacks hides the statusline while the dashboard is up (by design). Checked in tmux: renders; r, o, n work. Next: Phase 5 (markdown, render-markdown, obsidian, spell).
 - 2026-11-30: Messages: ui2 with `targets = "msg"` and `cmdheight=0`. Checked in a real TUI (detached tmux): echo lands in a rounded bottom-right float that fades, `:` shows the cmdline, `:ls` and 40-line output need no ENTER, `g<` opens the pager. Search count added to the statusline (`[3/18]` while on a match). `scripts/smoke` still catches startup messages under ui2. Next: start screen (dashboard) decision, then Phase 5.
 - 2026-11-30: Phase 3 done. mini.surround (`lua/plugins/surround.lua`) with its default `s` keys (as in Stephen's LazyVim), cheat sheet in the file header, which-key group `s` = surround. Every example in the header checked headless (`saiw"`, `saiw)`/`(`, `sd"`, `sr"'`, `srb]`, `sdnq`, `saiwf`, visual `sa]`). Vim's `s` is given up; `cl` does the same. Next: rest of Phase 4 (ui2 vs noice, dashboard).
 - 2026-11-30: Surround change moved from `sr` to `sc` (Stephen reads `r` as Vim's replace-a-character; `c` is Vim's change verb). Offered the vim-surround layout (`ys`/`ds`/`cs`); he kept the `s` prefix. Label relabelled to "Change surrounding" with `mapset()`. Re-checked `sc"'`, `scb]`.

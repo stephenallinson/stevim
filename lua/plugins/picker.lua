@@ -2,21 +2,12 @@
 -- Everything goes through `pick` below, so swapping to fzf-lua means editing this file only
 -- (snacks has had no commits since 2026-05-25; see PLAN.md).
 -- Also replaces vim.ui.select (code actions etc.). Borders come from winborder (snacks win.lua).
+-- Returns `pick`, so other files (the dashboard) open pickers through it too.
 -- In the picker (snacks defaults): type to filter, <C-j>/<C-k> move, <CR> open,
 -- <C-c> close (<Esc> goes to normal mode first; then <Esc> or q closes, ? lists keys),
 -- <C-v>/<C-s> vsplit/split, <Tab> mark, <C-q> marked (or all) to quickfix,
 -- <A-h>/<A-i> show hidden/ignored files.
-require("config.pack").add({ "folke/snacks.nvim" })
-
-require("snacks").setup({
-	picker = { enabled = true },
-	-- Images in the terminal (Ghostty's graphics protocol; works in tmux with passthrough):
-	-- picker previews, image files, and markdown image links in a float under the cursor.
-	image = {
-		enabled = true,
-		doc = { inline = false, float = true, max_width = 60, max_height = 30 },
-	},
-})
+require("plugins.snacks") -- setup lives there
 
 local P = require("snacks").picker
 local pick = {
@@ -53,6 +44,9 @@ local pick = {
 	undo = function()
 		P.undo()
 	end,
+	config = function()
+		P.files({ cwd = vim.fn.stdpath("config") })
+	end,
 }
 
 local map = vim.keymap.set
@@ -67,3 +61,5 @@ map("n", "<leader>sd", pick.diagnostics, { desc = "Search diagnostics" })
 map("n", "<leader>s/", pick.grep_open, { desc = "Search in open files" })
 map("n", "<leader>su", pick.undo, { desc = "Search undo history" })
 map("n", "<leader>sR", pick.resume, { desc = "Resume last picker" }) -- <leader>sr is replace word
+
+return pick
