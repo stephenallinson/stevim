@@ -106,7 +106,15 @@ local function search_count()
 	local key = table.concat({ pat, vim.api.nvim_get_current_buf(), vim.b.changedtick, row, col }, "\0")
 	if key ~= last_key then
 		local okc, sc = pcall(vim.fn.searchcount, { maxcount = 999, timeout = 50 })
-		last_key, last_count = key, okc and sc.total > 0 and ("[%d/%d]"):format(sc.current, sc.total) or nil
+		last_key, last_count = key, nil
+		-- incomplete: 1 = timed out (show nothing), 2 = stopped at maxcount, where the numbers
+		-- read maxcount + 1 (:help searchcount())
+		if okc and sc.total > 0 and sc.incomplete ~= 1 then
+			local function n(v)
+				return v > sc.maxcount and (">" .. sc.maxcount) or tostring(v)
+			end
+			last_count = ("[%s/%s]"):format(n(sc.current), n(sc.total))
+		end
 	end
 	return last_count
 end
