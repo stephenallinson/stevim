@@ -6,14 +6,20 @@
 require("config.pack").add({ "Bekaboo/dropbar.nvim", "nvim-treesitter/nvim-treesitter-context" })
 
 local sources = require("dropbar.sources")
+local default_enable = require("dropbar.configs").opts.bar.enable
+
+-- Not in markdown: Stephen doesn't want heading breadcrumbs or pinned headings there.
+local function wanted(buf)
+	return vim.bo[buf].filetype ~= "markdown"
+end
 
 require("dropbar").setup({
 	bar = {
+		enable = function(buf, win, info)
+			return wanted(buf) and default_enable(buf, win, info)
+		end,
 		-- Treesitter before LSP: LSP symbols stop at functions; treesitter also has if/for blocks.
 		sources = function(buf)
-			if vim.bo[buf].ft == "markdown" then
-				return { sources.path, sources.markdown }
-			end
 			if vim.bo[buf].buftype == "terminal" then
 				return { sources.terminal }
 			end
@@ -59,6 +65,7 @@ context.setup({
 	max_lines = 3, -- never more than 3 pinned lines...
 	trim_scope = "outer", -- ...keeping the innermost ones
 	multiline_threshold = 1, -- one line per scope, even for multi-line signatures
+	on_attach = wanted,
 })
 vim.keymap.set("n", "<leader>ut", function()
 	context.toggle()
