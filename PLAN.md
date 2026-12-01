@@ -24,6 +24,7 @@ Settled. Revisit one only if Stephen raises it.
 | Messages | Neovim 0.12 `ui2` (`lua/config/messages.lua`), not noice: messages in a bottom-right float that fades after 4 s, command line stays at the bottom, `cmdheight=0`. Search count moved to the statusline (ui2 always puts it in the hidden cmdline row). | Core and maintained; noice last committed 2025-11-03 and hooks internals. Stephen wanted commands in the command line anyway. ui2 only activates with a real UI attached, so test it in a detached tmux pane (`tmux new -d` + `capture-pane`), not headless. |
 | Spell checking | harper-ls (mason, `vim.lsp.enable`), Canadian dialect, hints. Prose only: markdown, git commits, plain text (code comments dropped after the switchover: 151 hints on qtile config.py). User dictionary `spell/harper.txt` in this repo (seeded from Vim's list); add words with `gra`. Off: SentenceCapitalization, ExpandConfiguration. Vim spell stays off (`<leader>us` still toggles it). | Stephen found Vim spell too strict (every unknown word). Harper checked 2026-11-30: catches typos, a/an, repeated words; leaves identifiers and `colour` alone. |
 | Install | `~/.config/nvim` is a symlink to this repo (since Phase 6). LazyVim kept as a fallback under `NVIM_APPNAME=nvim-lazyvim` (fish alias `lv`). yadm doesn't track the nvim config; this repo is its home. | Plain `nvim` is the daily editor. Fresh data dirs (installed from the lockfile), with LazyVim's undo history and shada copied in. |
+| YAML vs compose | Plain YAML: yamlls (formatter off) + yamlfmt + yamllint. Compose (`yaml.docker-compose`): Docker's `docker_language_server` only, which is also its only formatter (indentation only), + yamllint. Dockerfiles: dockerls + Docker's server (`removeOverlappingIssues`). Configs in `tools/`; a project's own `.yamlfmt`/`.yamllint` wins. | yamlfix added `---`, removed quotes from ports, made lists inline. Docker's telemetry is off in `init_options` **and** `settings.docker.lsp` (an empty settings answer resets it to "all", `telemetry/client.go`). yamllint finds project configs from its cwd, so it runs from the file's folder. yamlfmt's default 1-space comment padding fights yamllint's 2, so `pad_line_comments: 2`. Verified 2026-12-01. |
 | Side-by-side (until Phase 6) | `NVIM_APPNAME=stevim`, fish alias `sv`, `~/.config/stevim` symlinked to this repo | Separate config, data, state and cache dirs, so LazyVim is untouched. `vim.pack`'s plugin dir and lockfile follow `stdpath()`. |
 
 References: [kickstart.nvim](https://github.com/nvim-lua/kickstart.nvim) (main reference,
@@ -195,15 +196,14 @@ The repo is **public**, so the README has no hostnames, IPs, or paths from the v
 
 Verify against primary sources when the relevant phase starts. Never assume.
 
-- 7a: run yamlfmt (from Mason) on the sample files and confirm it leaves quotes and list style alone. A test install outside Mason was blocked this session.
-- 7a: check that conform passes a per-filetype `lsp_format = "prefer"` plus an LSP `filter` through for `yaml.docker-compose`. Conform matches the whole compound filetype first (`conform/init.lua:229`).
-- 7a: confirm docker_language_server attaches with `telemetry = "off"` (look for it in the `initialize` params in the LSP log), and that its rename and hover work in compose files.
 - 7c: cloak on 0.12: conceal and extmarks still render, and snacks picker previews of `.env` (see 7c).
 - 7e: Neovim 0.12's way to restore plugins to the lockfile after a revert (`:help vim.pack`), for the rollback section.
 
 ## Session log
 
 Newest first. One or two lines: what was done, and what's next.
+
+- 2026-12-01: Phase 7a done: YAML/compose split (see the *YAML vs compose* decision). Mason: added yaml-language-server, docker-language-server, yamlfmt; removed docker-compose-language-service and yamlfix. Checked headless on samples: compose save only fixed a 5-space indent (quotes, `"22:22"`, inline list, anchors, blank lines untouched); GitHub workflow unchanged and yamlls flags `runs-onn` from SchemaStore; plain YAML keeps quotes, no `---`; Dockerfile gets both servers; Docker server hover/rename/completion work, telemetry "off" in init_options and the workspace/configuration answer; project `.yamlfmt` and `.yamllint` win (yamllint even with nvim started from `~`). Next: 7b (trouble + todo-comments).
 
 - 2026-12-01: Drafted the Phase 7 proposal (YAML/compose split, trouble + todo-comments, cloak, sessions, README). No code changes. Reproduced the YAML problems: yamlfix adds `---`, removes quotes from ports and makes lists inline; yamllint's defaults ask for `---`. Microsoft's compose repo was archived in July 2026 (the code moved into vscode-containers), so we switch to Docker's server. Stephen approved rounds 1 and 2. The Dockerfile server is still open. Next: 7a.
 

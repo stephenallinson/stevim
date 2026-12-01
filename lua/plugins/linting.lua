@@ -5,6 +5,16 @@ require("config.pack").add({ "mfussenegger/nvim-lint" })
 
 local lint = require("lint")
 
+-- yamllint: our rules (tools/yamllint.yaml: no `---` demand, `on:` allowed, no line limit)
+-- unless the project has its own .yamllint, which yamllint checks before this variable.
+vim.env.YAMLLINT_CONFIG_FILE = vim.fn.stdpath("config") .. "/tools/yamllint.yaml"
+-- yamllint looks for .yamllint upward from its working directory, which would be Neovim's
+-- cwd; run it from the file's folder so a project's config is found from anywhere.
+local yamllint = lint.linters.yamllint --[[@as lint.Linter]]
+lint.linters.yamllint = function()
+	return vim.tbl_extend("force", yamllint, { cwd = vim.fn.expand("%:p:h") })
+end
+
 lint.linters_by_ft = {
 	fish = { "fish" }, -- fish -n syntax check
 	go = { "golangcilint" },

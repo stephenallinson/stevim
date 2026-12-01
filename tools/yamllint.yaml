@@ -1,0 +1,11 @@
+# yamllint settings, used when a project has no .yamllint of its own
+# (linting.lua points $YAMLLINT_CONFIG_FILE here; yamllint reads it after project files).
+# Rules: https://yamllint.readthedocs.io/en/stable/rules.html
+extends: default
+rules:
+  document-start: disable # don't ask for `---`
+  line-length: disable # compose commands and URLs run long
+  truthy:
+    check-keys: false # `on:` in GitHub workflows is a key, not a boolean
+  indentation:
+    indent-sequences: consistent # indented or not, as long as the file is consistent

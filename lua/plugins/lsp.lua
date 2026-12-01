@@ -16,14 +16,15 @@ require("mason-tool-installer").setup({
 	ensure_installed = {
 		-- Language servers
 		"bash-language-server",
-		"docker-compose-language-service",
-		"dockerfile-language-server",
+		"docker-language-server", -- Docker's: compose files, plus extras for Dockerfiles
+		"dockerfile-language-server", -- dockerls: Dockerfile completion and formatting
 		"gopls",
 		"harper-ls", -- spelling and grammar: markdown, git commits, plain text
 		"lua-language-server",
 		"pyright",
 		"ruff", -- also the Python formatter and linter
 		"taplo", -- TOML; also the formatter
+		"yaml-language-server", -- plain YAML (schemas from SchemaStore)
 		-- Formatters and linters (used by conform and nvim-lint)
 		"gofumpt",
 		"goimports",
@@ -33,7 +34,7 @@ require("mason-tool-installer").setup({
 		"shellcheck",
 		"shfmt",
 		"stylua",
-		"yamlfix",
+		"yamlfmt",
 		"yamllint",
 	},
 	auto_update = false,
@@ -118,9 +119,33 @@ vim.lsp.config("harper_ls", {
 	},
 })
 
+-- YAML: plain YAML and compose files get different tools (see PLAN.md, Phase 7a).
+-- yamlls handles plain YAML only. On compose files Docker's server already checks the
+-- compose schema, and two servers would report every problem twice.
+-- Its formatter is off: conform runs yamlfmt (formatting.lua).
+vim.lsp.config("yamlls", {
+	filetypes = { "yaml", "yaml.gitlab", "yaml.helm-values" },
+	settings = { yaml = { format = { enable = false } } },
+	on_init = function() end, -- lspconfig's on_init forces the formatting capability back on
+})
+
+-- Docker's language server: compose files, plus Dockerfiles alongside dockerls (as its
+-- README suggests). removeOverlappingIssues drops its warnings that dockerls already gives.
+-- Telemetry is on by default (TELEMETRY.md), so it's turned off in both places it's read:
+-- at startup (init_options), and in `docker.lsp` settings, which the server asks for again
+-- later; an empty answer there switches telemetry back to "all" (telemetry/client.go).
+vim.lsp.config("docker_language_server", {
+	filetypes = { "dockerfile", "yaml.docker-compose" },
+	init_options = {
+		telemetry = "off",
+		dockerfileExperimental = { removeOverlappingIssues = true },
+	},
+	settings = { docker = { lsp = { telemetry = "off" } } },
+})
+
 vim.lsp.enable({
 	"bashls",
-	"docker_compose_language_service",
+	"docker_language_server",
 	"dockerls",
 	"gopls",
 	"harper_ls",
@@ -128,6 +153,7 @@ vim.lsp.enable({
 	"pyright",
 	"ruff",
 	"taplo",
+	"yamlls",
 })
 
 -- Diagnostics, matching LazyVim's look

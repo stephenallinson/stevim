@@ -1,0 +1,9 @@
+# yamlfmt settings for plain YAML (used by conform when a project has no .yamlfmt of its own).
+# Options: https://github.com/google/yamlfmt/blob/main/docs/config-file.md
+# Defaults we rely on: no `---` added (include_document_start: false), quotes and list
+# style kept as written (force_quote_style / force_array_style unset), no line wrapping.
+formatter:
+  type: basic
+  retain_line_breaks_single: true # keep blank lines between sections (collapses runs to one)
+  pad_line_comments: 2 # two spaces before a trailing comment, as yamllint expects
+  eof_newline: true
