@@ -45,6 +45,17 @@ require("snacks").setup({
 				{ icon = "\u{f1653} ", key = "s", desc = "Search notes", action = ":Obsidian search" },
 				{ icon = "\u{f07c} ", key = "e", desc = "Explorer", action = ":lua require('oil').open_float()" },
 				{ icon = "\u{f423} ", key = "c", desc = "Config", action = pick("config") },
+				{
+					icon = "\u{f0e2} ",
+					key = "l",
+					desc = "Restore session",
+					action = function()
+						require("plugins.sessions").restore()
+					end,
+					enabled = function()
+						return require("plugins.sessions").exists()
+					end,
+				},
 				{ icon = "\u{f426} ", key = "q", desc = "Quit", action = ":qa" },
 			},
 		},

@@ -70,7 +70,8 @@ check='autocmd VimEnter * ++once lua vim.defer_fn(function()
 		io.stderr:write(table.concat(problems, "\n") .. "\n")
 		vim.cmd("cquit 1")
 	end
-	vim.cmd("qall!")
+	-- noautocmd: skip exit hooks (VimLeavePre), so a smoke run never saves a session
+	vim.cmd("noautocmd qall!")
 end, 200)'
 
 out=$(XDG_CONFIG_HOME="$cfg" NVIM_APPNAME=nvim timeout 60 nvim --headless "$@" -c "$check" 2>&1)
