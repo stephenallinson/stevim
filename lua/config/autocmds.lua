@@ -5,8 +5,7 @@ local function augroup(name)
 end
 local autocmd = vim.api.nvim_create_autocmd
 
--- Enter or o on a comment line doesn't start another comment. Runs on BufWinEnter because
--- filetype plugins would otherwise switch it back on.
+-- Enter or o on a comment line doesn't start another comment.
 autocmd("BufWinEnter", {
 	group = augroup("no_comment_continuation"),
 	callback = function()
@@ -14,7 +13,7 @@ autocmd("BufWinEnter", {
 	end,
 })
 
--- q closes help, man pages, checkhealth and similar windows; they stay out of the buffer list
+-- q closes help, man pages, checkhealth and similar windows
 autocmd("FileType", {
 	group = augroup("q_to_close"),
 	pattern = { "checkhealth", "git", "help", "lspinfo", "man", "qf", "query", "startuptime" },
@@ -24,8 +23,7 @@ autocmd("FileType", {
 	end,
 })
 
--- Quickfix and location lists: Enter jumps to the entry and closes the list (q closes without
--- jumping). Both use the qf filetype; a location list needs :lclose, not :cclose.
+-- Quickfix and location lists: Enter jumps to the entry and closes the list
 autocmd("FileType", {
 	group = augroup("quickfix_enter"),
 	pattern = "qf",
@@ -36,7 +34,7 @@ autocmd("FileType", {
 	end,
 })
 
--- Close the command-line window (q:) straight away: it is almost always a mistyped :q
+-- Close the command-line window (q:) straight away
 autocmd("CmdwinEnter", {
 	group = augroup("close_cmdwin"),
 	command = "quit",
@@ -83,8 +81,7 @@ autocmd("FileType", {
 	end,
 })
 
--- Save markdown when Neovim loses focus, so Obsidian Sync picks up the change. Not on BufLeave:
--- that also fires on :q! and :bd!, and would save changes you meant to throw away.
+-- Save markdown when Neovim loses focus, so Obsidian Sync picks up the change.
 autocmd("FocusLost", {
 	group = augroup("markdown_autosave"),
 	pattern = "*.md",

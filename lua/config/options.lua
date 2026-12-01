@@ -17,7 +17,7 @@ opt.expandtab = true
 opt.smartindent = true
 opt.breakindent = true
 
--- Wrapping is off for code; markdown and git commits turn it on (autocmds.lua)
+-- Wrapping is off for code; markdown and git commits turn it as autocmds)
 opt.wrap = false
 
 -- Search
@@ -26,7 +26,7 @@ opt.ignorecase = true
 opt.smartcase = true
 opt.inccommand = "split" -- live preview of :s in a split
 
--- Files: no swap or backup files. Undo history survives restarts (~/.local/state/nvim/undo).
+-- No swap or backup files. Undo history survives restarts (~/.local/state/nvim/undo).
 opt.swapfile = false
 opt.backup = false
 opt.undofile = true
@@ -46,8 +46,8 @@ opt.splitright = true
 opt.winborder = "rounded" -- the one place borders are set: every floating window uses it
 opt.conceallevel = 1 -- hidden markup leaves one character behind; markdown uses 2 (autocmds.lua)
 opt.virtualedit = "block" -- visual block can extend past line ends
-opt.updatetime = 50 -- CursorHold after 50 ms, so things that wait for it react quickly
-opt.isfname:append("@-@") -- gf treats @ as part of a path (node_modules/@scope/pkg)
+opt.updatetime = 50 -- CursorHold after 50 ms
+opt.isfname:append("@-@") -- gf treats @ as part of a path
 
 -- Vim's own spell checker stays off: Harper checks prose instead (plugins/lsp.lua).
 -- <leader>us turns Vim's on for the current window.

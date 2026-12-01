@@ -3,6 +3,8 @@
 --   image      images in the terminal (Ghostty's graphics protocol; works in tmux with
 --              passthrough): picker previews, image files, markdown image links in a float
 --   dashboard  start screen for a bare `nvim` (no file arguments)
+--   indent     │ indent guides; the guide of the block the cursor is in is brighter.
+--              <leader>ug toggles them. Colours: SnacksIndent, SnacksIndentScope.
 require("config.pack").add({ "folke/snacks.nvim" })
 
 local function pick(name)
@@ -18,6 +20,7 @@ end
 
 require("snacks").setup({
 	picker = { enabled = true },
+	indent = { enabled = true, animate = { enabled = false } },
 	image = {
 		enabled = true,
 		doc = { inline = false, float = true, max_width = 60, max_height = 30 },
@@ -59,3 +62,13 @@ require("snacks").setup({
 		},
 	},
 })
+
+vim.keymap.set("n", "<leader>ug", function()
+	local indent = require("snacks").indent
+	if indent.enabled then
+		indent.disable()
+	else
+		indent.enable()
+	end
+	vim.notify("Indent guides: " .. (indent.enabled and "on" or "off"))
+end, { desc = "Toggle indent guides" })

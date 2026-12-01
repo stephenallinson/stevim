@@ -67,7 +67,7 @@ local groups = {
 	LineNr = { fg = p.grey },
 	LineNrAbove = { fg = p.grey },
 	LineNrBelow = { fg = p.grey },
-	MatchParen = { bg = p.bg3 },
+	MatchParen = { fg = p.orange, bold = true, underline = true }, -- the bracket matching the one under the cursor
 	ModeMsg = { fg = p.light_grey, bold = true },
 	MoreMsg = { fg = p.blue },
 	MsgArea = { fg = p.light_grey },
@@ -377,7 +377,7 @@ local groups = {
 	SnacksFooterKey = { link = "SnacksProfilerIconInfo" },
 	SnacksGhDiffHeader = { fg = p.cyan, bg = "#1d2932" },
 	SnacksGhLabel = { fg = p.cyan, bold = true },
-	SnacksIndent = { fg = p.green },
+	SnacksIndent = { fg = p.bg3 }, -- indent guides: faint
 	SnacksIndent1 = { fg = p.blue, nocombine = true },
 	SnacksIndent2 = { fg = p.yellow, nocombine = true },
 	SnacksIndent3 = { fg = p.green, nocombine = true },
@@ -386,7 +386,7 @@ local groups = {
 	SnacksIndent6 = { fg = p.dark_purple, nocombine = true },
 	SnacksIndent7 = { fg = p.orange, nocombine = true },
 	SnacksIndent8 = { fg = p.red, nocombine = true },
-	SnacksIndentScope = { fg = p.green },
+	SnacksIndentScope = { fg = p.light_grey }, -- guide of the block the cursor is in
 	SnacksInputBorder = { fg = p.yellow },
 	SnacksInputIcon = { fg = p.cyan },
 	SnacksInputTitle = { fg = p.yellow },

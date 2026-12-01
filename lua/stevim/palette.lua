@@ -28,7 +28,7 @@ local M = {
 	diff_text = "#2c5372",
 }
 
--- Terminal colours 0-15 (flat: bright = normal, as before)
+-- Terminal colours 0-15
 M.terminal = {
 	M.black,
 	M.red,
