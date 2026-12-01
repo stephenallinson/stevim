@@ -27,22 +27,30 @@ require("snacks").setup({
 ╚════██║   ██║   ██╔══╝  ╚██╗ ██╔╝██║██║╚██╔╝██║
 ███████║   ██║   ███████╗ ╚████╔╝ ██║██║ ╚═╝ ██║
 ╚══════╝   ╚═╝   ╚══════╝  ╚═══╝  ╚═╝╚═╝     ╚═╝]],
+			-- Icons as \u{} escapes (Nerd Font codepoints): raw private-use glyphs get lost in edits.
 			keys = {
-				{ icon = " ", key = "n", desc = "New file", action = ":ene | startinsert" },
-				{ icon = " ", key = "f", desc = "Find file", action = pick("files") },
-				{ icon = " ", key = "r", desc = "Recent files", action = pick("recent") },
-				{ icon = " ", key = "g", desc = "Find text", action = pick("grep") },
-				{ icon = "󰠮 ", key = "o", desc = "New Obsidian note", action = ":Obsidian new" },
-				{ icon = " ", key = "s", desc = "Search notes", action = ":Obsidian search" },
-				{ icon = " ", key = "e", desc = "Explorer", action = ":lua require('oil').open_float()" },
-				{ icon = " ", key = "c", desc = "Config", action = pick("config") },
-				{ icon = " ", key = "q", desc = "Quit", action = ":qa" },
+				{ icon = "\u{f15b} ", key = "n", desc = "New file", action = ":ene | startinsert" },
+				{ icon = "\u{f002} ", key = "f", desc = "Find file", action = pick("files") },
+				{ icon = "\u{f0c5} ", key = "r", desc = "Recent files", action = pick("recent") },
+				{ icon = "\u{f022} ", key = "g", desc = "Find text", action = pick("grep") },
+				{ icon = "\u{f039c} ", key = "o", desc = "New Obsidian note", action = ":Obsidian new" },
+				{ icon = "\u{f1653} ", key = "s", desc = "Search notes", action = ":Obsidian search" },
+				{ icon = "\u{f07c} ", key = "e", desc = "Explorer", action = ":lua require('oil').open_float()" },
+				{ icon = "\u{f423} ", key = "c", desc = "Config", action = pick("config") },
+				{ icon = "\u{f426} ", key = "q", desc = "Quit", action = ":qa" },
 			},
 		},
 		sections = {
 			{ section = "header" },
 			{ section = "keys", gap = 1, padding = 1 },
-			{ icon = " ", title = "Recent files here", section = "recent_files", cwd = true, limit = 5, indent = 2 },
+			{
+				icon = "\u{f0c5} ",
+				title = "Recent files here",
+				section = "recent_files",
+				cwd = true,
+				limit = 5,
+				indent = 2,
+			},
 		},
 	},
 })
