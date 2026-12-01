@@ -22,26 +22,6 @@ local function new_note()
 	end)
 end
 
--- The dashboard menu: snacks' layout (description left, key right), each row underlined
--- in faint grey so the key lines up with its entry. The padding is part of each piece's
--- text, so the underline runs the full row. Colours: SnacksDashboardRow* in the colorscheme.
-local function menu(entries)
-	local items = { padding = 1, gap = 1 }
-	for _, e in ipairs(entries) do
-		items[#items + 1] = {
-			key = e[3],
-			action = e[4],
-			align = "center",
-			text = {
-				{ e[1], hl = "SnacksDashboardRowIcon", width = 3 },
-				{ e[2], hl = "SnacksDashboardRowDesc", width = 56 }, -- 3 + 56 + 1 = dashboard width 60
-				{ e[3], hl = "SnacksDashboardRowKey" },
-			},
-		}
-	end
-	return items
-end
-
 require("snacks").setup({
 	picker = { enabled = true },
 	image = {
@@ -58,19 +38,20 @@ require("snacks").setup({
 ╚════██║   ██║   ██╔══╝  ╚██╗ ██╔╝██║██║╚██╔╝██║
 ███████║   ██║   ███████╗ ╚████╔╝ ██║██║ ╚═╝ ██║
 ╚══════╝   ╚═╝   ╚══════╝  ╚═══╝  ╚═╝╚═╝     ╚═╝]],
+			keys = {
+				{ icon = " ", key = "n", desc = "New file", action = ":ene | startinsert" },
+				{ icon = " ", key = "f", desc = "Find file", action = pick("files") },
+				{ icon = " ", key = "r", desc = "Recent files", action = pick("recent") },
+				{ icon = " ", key = "g", desc = "Find text", action = pick("grep") },
+				{ icon = "󰠮 ", key = "o", desc = "New Obsidian note", action = new_note },
+				{ icon = " ", key = "e", desc = "Explorer", action = ":lua require('oil').open_float()" },
+				{ icon = " ", key = "c", desc = "Config", action = pick("config") },
+				{ icon = " ", key = "q", desc = "Quit", action = ":qa" },
+			},
 		},
 		sections = {
 			{ section = "header" },
-			menu({
-				{ " ", "New file", "n", ":ene | startinsert" },
-				{ " ", "Find file", "f", pick("files") },
-				{ " ", "Recent files", "r", pick("recent") },
-				{ " ", "Find text", "g", pick("grep") },
-				{ "󰠮 ", "New Obsidian note", "o", new_note },
-				{ " ", "Explorer", "e", ":lua require('oil').open_float()" },
-				{ " ", "Config", "c", pick("config") },
-				{ " ", "Quit", "q", ":qa" },
-			}),
+			{ section = "keys", gap = 1, padding = 1 },
 			{ icon = " ", title = "Recent files here", section = "recent_files", cwd = true, limit = 5, indent = 2 },
 		},
 	},
