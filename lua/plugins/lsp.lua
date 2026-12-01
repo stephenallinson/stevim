@@ -85,8 +85,10 @@ vim.diagnostic.config({
 	},
 })
 
+local lsp_group = vim.api.nvim_create_augroup("stevim_lsp", { clear = true })
+
 vim.api.nvim_create_autocmd("LspAttach", {
-	group = vim.api.nvim_create_augroup("stevim_lsp", { clear = true }),
+	group = lsp_group,
 	callback = function(ev)
 		local client = vim.lsp.get_client_by_id(ev.data.client_id)
 		if not client then
@@ -100,6 +102,23 @@ vim.api.nvim_create_autocmd("LspAttach", {
 		-- and then Vim's own gd is the better key. Obsidian's server can (links in the vault).
 		if client:supports_method("textDocument/definition", ev.buf) then
 			vim.keymap.set("n", "gd", vim.lsp.buf.definition, { buffer = ev.buf, desc = "Go to definition" })
+		end
+	end,
+})
+
+-- When the last server that can answer gd leaves the buffer, give gd back to Vim.
+vim.api.nvim_create_autocmd("LspDetach", {
+	group = lsp_group,
+	callback = function(ev)
+		for _, c in ipairs(vim.lsp.get_clients({ bufnr = ev.buf })) do
+			if c.id ~= ev.data.client_id and c:supports_method("textDocument/definition", ev.buf) then
+				return
+			end
+		end
+		for _, m in ipairs(vim.api.nvim_buf_get_keymap(ev.buf, "n")) do
+			if m.lhs == "gd" and m.desc == "Go to definition" then
+				vim.keymap.del("n", "gd", { buffer = ev.buf })
+			end
 		end
 	end,
 })
