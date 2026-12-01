@@ -1,6 +1,6 @@
 -- Jumping between files:
 --   harpoon (harpoon2 branch; master is deprecated upstream) - a short pinned list per project
---     <M-a> add file   <M-`> menu   <M-1>..<M-4> go to slot   <M-Tab> next in list
+--     <M-a> add file   <M-`> menu   <M-1>..<M-4> go to slot
 --     In the menu: edit lines to reorder/remove, <CR> open, q or <Esc> close.
 --   buffer_manager - every open buffer in an editable list
 --     <leader>bb menu. In it: <CR> or 1-9 open, dd closes a buffer, q or <Esc> close.
@@ -26,17 +26,6 @@ map({ "n", "i" }, "<M-a>", function()
 	list():add()
 end, { desc = "Harpoon add file" })
 map({ "n", "i" }, "<M-`>", menu, { desc = "Harpoon menu" })
--- Next file after the current one, wrapping (as harpoon v1's nav_next did). harpoon2's
--- list:next() walks its own counter, which select() never updates (harpoon2 list.lua).
-map({ "n", "i" }, "<M-Tab>", function()
-	local l = list()
-	if l:length() == 0 then
-		return
-	end
-	local current = vim.fn.fnamemodify(vim.api.nvim_buf_get_name(0), ":.")
-	local _, idx = l:get_by_value(current)
-	l:select(idx and (idx % l:length()) + 1 or 1)
-end, { desc = "Harpoon next" })
 for i = 1, 4 do
 	map("n", "<M-" .. i .. ">", function()
 		list():select(i)

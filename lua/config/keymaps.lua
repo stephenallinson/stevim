@@ -34,6 +34,8 @@ map("v", "<F11>", ">gv")
 -- Quickfix and location lists use Neovim's built-in ]q [q ]l [l.
 map("n", "<Backspace>", "<cmd>bprevious<CR>", { desc = "Previous buffer" })
 map("n", "<F12>", "<cmd>bnext<CR>", { desc = "Next buffer" })
+-- Toggle with the most recent file: Vim's alternate file (CTRL-^), also from insert mode.
+map({ "n", "i" }, "<M-Tab>", "<cmd>buffer #<CR>", { desc = "Most recent file" })
 map("n", "<Up>", "<C-w><Up>")
 map("n", "<Down>", "<C-w><Down>")
 map("n", "<Left>", "<C-w><Left>")
