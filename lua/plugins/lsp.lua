@@ -52,8 +52,8 @@ require("mason-tool-installer").setup({
 -- filtered here. A flagged word is taken as deliberate, and not shown, when it or the whole
 -- name around it (joined by - _ .) has a digit (EC2, rpi-osprey-next06), is all capitals
 -- (AMI) or has a capital after the first letter (JCASandbox, iStore). Hints whose only
--- correction is capitalisation (seymour -> Seymour) are dropped too. Plain capitalised names
--- (Porthos) still need the dictionary. Grammar hints are untouched.
+-- correction is capitalisation (seymour -> Seymour, selma -> Selma) are dropped too.
+-- Plain capitalised names (Porthos) still need the dictionary. Grammar hints are untouched.
 local function deliberate(word)
 	return word:find("%d") ~= nil or (#word > 1 and word:upper() == word) or word:sub(2):find("%u") ~= nil
 end
@@ -81,6 +81,12 @@ local function intended(d, bufnr)
 	-- "Did you mean `Seymour`?" for seymour: same letters, different case. (Unknown words get
 	-- "Did you mean to spell `word` this way?", where the backticks hold the word itself.)
 	local case_only = suggestion ~= nil and suggestion ~= word and suggestion:lower() == word:lower()
+	-- Harper often just says "spell `selma` this way?". If the word is lowercase and its
+	-- capitalised form is in Vim's dictionary (Selma, London), it's a case complaint too.
+	-- vim.spell.check works with 'spell' off; a real typo isn't known capitalised either.
+	if not case_only and word:match("^%l") then
+		case_only = #vim.spell.check(word:sub(1, 1):upper() .. word:sub(2)) == 0
+	end
 	return deliberate(word) or deliberate(name) or case_only
 end
 
