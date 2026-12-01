@@ -33,6 +33,7 @@ require("snacks").setup({
 				{ icon = " ", key = "r", desc = "Recent files", action = pick("recent") },
 				{ icon = " ", key = "g", desc = "Find text", action = pick("grep") },
 				{ icon = "󰠮 ", key = "o", desc = "New Obsidian note", action = ":Obsidian new" },
+				{ icon = " ", key = "s", desc = "Search notes", action = ":Obsidian search" },
 				{ icon = " ", key = "e", desc = "Explorer", action = ":lua require('oil').open_float()" },
 				{ icon = " ", key = "c", desc = "Config", action = pick("config") },
 				{ icon = " ", key = "q", desc = "Quit", action = ":qa" },
