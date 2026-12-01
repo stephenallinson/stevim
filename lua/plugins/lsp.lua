@@ -42,17 +42,38 @@ require("mason-tool-installer").setup({
 })
 
 -- Spell checking: Harper, in Canadian English, for prose only: markdown, git commits and
--- plain text (code comments gave ~150 hints per file, mostly jargon). Shows as hints. Add a word with gra -> "Add to user dictionary";
--- the dictionary is spell/harper.txt in this repo (seeded from Vim's spell/en.utf-8.add).
--- Off: SentenceCapitalization (Harper's docs call it a hair-trigger for programmers) and
--- ExpandConfiguration ("use configuration instead of config").
+-- plain text (code comments gave ~150 hints per file, mostly jargon). Shows as hints.
+-- Add a word with gra -> "Add to user dictionary"; the dictionary is spell/harper.txt in
+-- this repo (seeded from Vim's spell/en.utf-8.add).
+-- Off: SentenceCapitalization (Harper's docs call it a hair-trigger for programmers),
+-- ExpandConfiguration ("use configuration instead of config") and UseTitleCase (Stephen's
+-- headings are sentence case).
+-- Harper can't skip acronyms or CamelCase names, so its spelling hints are filtered here:
+-- a flagged word with a digit (EC2, S3), in all capitals (AMI, SSO) or with a capital
+-- after the first letter (AgcoBaleLink, iStore) is taken as deliberate and not shown.
+-- Plain capitalised names (Porthos) still need the dictionary. Grammar hints are untouched.
+local function deliberate(word)
+	return word:find("%d") ~= nil or (#word > 1 and word:upper() == word) or word:sub(2):find("%u") ~= nil
+end
+
 vim.lsp.config("harper_ls", {
 	filetypes = { "markdown", "gitcommit", "text" },
+	handlers = {
+		["textDocument/publishDiagnostics"] = function(err, result, ctx)
+			if result and result.diagnostics then
+				result.diagnostics = vim.tbl_filter(function(d)
+					local word = d.code == "SpellCheck" and d.message:match("`([^`]+)`")
+					return not (word and deliberate(word))
+				end, result.diagnostics)
+			end
+			return vim.lsp.diagnostic.on_publish_diagnostics(err, result, ctx)
+		end,
+	},
 	settings = {
 		["harper-ls"] = {
 			dialect = "Canadian",
 			userDictPath = vim.fn.stdpath("config") .. "/spell/harper.txt",
-			linters = { SentenceCapitalization = false, ExpandConfiguration = false },
+			linters = { SentenceCapitalization = false, ExpandConfiguration = false, UseTitleCase = false },
 		},
 	},
 })
