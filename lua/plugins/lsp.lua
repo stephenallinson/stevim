@@ -48,12 +48,40 @@ require("mason-tool-installer").setup({
 -- Off: SentenceCapitalization (Harper's docs call it a hair-trigger for programmers),
 -- ExpandConfiguration ("use configuration instead of config") and UseTitleCase (Stephen's
 -- headings are sentence case).
--- Harper can't skip acronyms or CamelCase names, so its spelling hints are filtered here:
--- a flagged word with a digit (EC2, S3), in all capitals (AMI, SSO) or with a capital
--- after the first letter (AgcoBaleLink, iStore) is taken as deliberate and not shown.
--- Plain capitalised names (Porthos) still need the dictionary. Grammar hints are untouched.
+-- Harper can't skip acronyms, device names or lowercase names, so its spelling hints are
+-- filtered here. A flagged word is taken as deliberate, and not shown, when it or the whole
+-- name around it (joined by - _ .) has a digit (EC2, rpi-osprey-next06), is all capitals
+-- (AMI) or has a capital after the first letter (JCASandbox, iStore). Hints whose only
+-- correction is capitalisation (seymour -> Seymour) are dropped too. Plain capitalised names
+-- (Porthos) still need the dictionary. Grammar hints are untouched.
 local function deliberate(word)
 	return word:find("%d") ~= nil or (#word > 1 and word:upper() == word) or word:sub(2):find("%u") ~= nil
+end
+
+local function intended(d, bufnr)
+	if d.code ~= "SpellCheck" or not vim.api.nvim_buf_is_loaded(bufnr) then
+		return false
+	end
+	local r = d.range
+	local line = vim.api.nvim_buf_get_lines(bufnr, r.start.line, r.start.line + 1, false)[1]
+	if not line or r["end"].line ~= r.start.line then
+		return false
+	end
+	local s = vim.str_byteindex(line, "utf-16", r.start.character, false) + 1
+	local e = vim.str_byteindex(line, "utf-16", r["end"].character, false)
+	local word = line:sub(s, e)
+	while s > 1 and line:sub(s - 1, s - 1):match("[%w%-_%.]") do
+		s = s - 1
+	end
+	while e < #line and line:sub(e + 1, e + 1):match("[%w%-_%.]") do
+		e = e + 1
+	end
+	local name = line:sub(s, e):gsub("^[%-_%.]+", ""):gsub("[%-_%.]+$", "")
+	local suggestion = d.message:match("`([^`]+)`")
+	-- "Did you mean `Seymour`?" for seymour: same letters, different case. (Unknown words get
+	-- "Did you mean to spell `word` this way?", where the backticks hold the word itself.)
+	local case_only = suggestion ~= nil and suggestion ~= word and suggestion:lower() == word:lower()
+	return deliberate(word) or deliberate(name) or case_only
 end
 
 vim.lsp.config("harper_ls", {
@@ -61,9 +89,9 @@ vim.lsp.config("harper_ls", {
 	handlers = {
 		["textDocument/publishDiagnostics"] = function(err, result, ctx)
 			if result and result.diagnostics then
+				local bufnr = vim.uri_to_bufnr(result.uri)
 				result.diagnostics = vim.tbl_filter(function(d)
-					local word = d.code == "SpellCheck" and d.message:match("`([^`]+)`")
-					return not (word and deliberate(word))
+					return not intended(d, bufnr)
 				end, result.diagnostics)
 			end
 			return vim.lsp.diagnostic.on_publish_diagnostics(err, result, ctx)
