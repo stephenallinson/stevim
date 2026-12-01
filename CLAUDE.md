@@ -27,5 +27,6 @@ Stephen loses momentum on big solo config work, so the effort sits on Claude's s
   is a symlink to this repo, so the lockfile `nvim-pack-lock.json` lands here.
 - Run `scripts/smoke` before asking Stephen to try anything, and before every commit.
   It fails on any startup error or message. Pass files to open them too, e.g.
-  `scripts/smoke test.py`.
+  `scripts/smoke test.py`. It tests the checkout it lives in and checks after `VimEnter`;
+  after editing the script, run `scripts/smoke --self-test`.
 - `~/.config/nvim` (LazyVim) is Stephen's working editor. Read it for reference only.

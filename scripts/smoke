@@ -1,22 +1,42 @@
 #!/usr/bin/env bash
 # Headless startup check for stevim.
-# Starts the config through NVIM_APPNAME=stevim and fails if startup prints anything:
-# errors, warnings, or messages. Pass files to open them too (e.g. to test ftplugins).
+# Starts the config in this checkout (not ~/.config/stevim, so a worktree tests itself) and
+# fails if startup prints anything: errors, warnings, or messages. The check runs after every
+# VimEnter handler (Neovim runs -c commands *before* VimEnter, :help startup step 19).
+# Pass files to open them too (e.g. to test ftplugins). Extra nvim args pass through.
+#   scripts/smoke [files...]
+#   scripts/smoke --self-test   prove a VimEnter error makes it fail
 set -uo pipefail
 
-if [[ ! -e "$HOME/.config/stevim/init.lua" ]]; then
-	echo "smoke: ~/.config/stevim/init.lua not found (symlink ~/.config/stevim -> this repo)" >&2
-	exit 2
+repo=$(cd "$(dirname "$0")/.." && pwd)
+
+if [[ "${1:-}" == "--self-test" ]]; then
+	if "$0" --cmd 'autocmd VimEnter * echoerr "smoke self-test"' >/dev/null 2>&1; then
+		echo "smoke self-test: FAIL (an error on VimEnter went unnoticed)" >&2
+		exit 1
+	fi
+	echo "smoke self-test: ok"
+	exit 0
 fi
 
-check='lua
-local msgs = vim.trim(vim.api.nvim_exec2("messages", { output = true }).output)
-if msgs ~= "" or vim.v.errmsg ~= "" then
-	io.stderr:write("messages:\n" .. msgs .. "\nv:errmsg: " .. vim.v.errmsg .. "\n")
-	vim.cmd("cquit 1")
-end'
+# NVIM_APPNAME=stevim reads $XDG_CONFIG_HOME/stevim: point that at this checkout.
+# Data and state stay in the usual ~/.local/share/stevim and ~/.local/state/stevim.
+cfg=$(mktemp -d)
+trap 'rm -rf "$cfg"' EXIT
+ln -s "$repo" "$cfg/stevim"
 
-out=$(NVIM_APPNAME=stevim nvim --headless "$@" "+$check" +qall 2>&1)
+# Registered with --cmd (before the config), and scheduled, so it runs after all VimEnter
+# handlers, including the config's own.
+check='autocmd VimEnter * ++once lua vim.schedule(function()
+	local msgs = vim.trim(vim.api.nvim_exec2("messages", { output = true }).output)
+	if msgs ~= "" or vim.v.errmsg ~= "" then
+		io.stderr:write("messages:\n" .. msgs .. "\nv:errmsg: " .. vim.v.errmsg .. "\n")
+		vim.cmd("cquit 1")
+	end
+	vim.cmd("qall!")
+end)'
+
+out=$(XDG_CONFIG_HOME="$cfg" NVIM_APPNAME=stevim timeout 60 nvim --headless --cmd "$check" "$@" 2>&1)
 status=$?
 
 if [[ $status -ne 0 || -n "$out" ]]; then
