@@ -20,6 +20,7 @@ wk.setup({
 			{ "<leader>s", group = "search" },
 			{ "<leader>t", group = "terminal" },
 			{ "<leader>u", group = "ui" },
+			{ "<leader>x", group = "trouble" },
 			{ "s", group = "surround" },
 			{ "[", group = "prev" },
 			{ "]", group = "next" },

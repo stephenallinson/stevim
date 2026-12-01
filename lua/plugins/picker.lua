@@ -47,6 +47,10 @@ local pick = {
 	config = function()
 		P.files({ cwd = vim.fn.stdpath("config") })
 	end,
+	-- Source registered by todo-comments' setup (its config.lua); diagnostics.lua maps the key.
+	todo = function()
+		P.todo_comments()
+	end,
 }
 
 local map = vim.keymap.set
