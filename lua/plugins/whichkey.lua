@@ -15,6 +15,7 @@ wk.setup({
 			{ "<leader>c", group = "code" },
 			{ "<leader>f", group = "find" },
 			{ "<leader>g", group = "git" },
+			{ "<leader>o", group = "obsidian" },
 			{ "<leader>gh", group = "hunks" },
 			{ "<leader>s", group = "search" },
 			{ "<leader>t", group = "terminal" },
