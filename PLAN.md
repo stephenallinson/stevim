@@ -48,7 +48,7 @@ One to three short sessions per phase. Every session ends with `nvim` booting cl
 - [x] **4. UI**: statusline, breadcrumbs, gitsigns, messages (ui2), dashboard.
 - [x] **5. Writing**: render-markdown, obsidian, spell (Harper).
 - [x] **6. Switchover**: `~/.config/nvim` → this repo, LazyVim kept as `lv`, yadm leaves the nvim config alone.
-- [ ] **7. Nice-to-haves** (proposal below, approved 2026-12-01): YAML/compose tooling, trouble + todo-comments, cloak, sessions, README. One step per session, in that order.
+- [x] **7. Nice-to-haves** (proposal below, approved 2026-12-01): YAML/compose tooling, trouble + todo-comments, cloak, sessions, README. One step per session, in that order.
 
 ## MVP
 
@@ -196,11 +196,13 @@ The repo is **public**, so the README has no hostnames, IPs, or paths from the v
 
 Verify against primary sources when the relevant phase starts. Never assume.
 
-- 7e: Neovim 0.12's way to restore plugins to the lockfile after a revert (`:help vim.pack`), for the rollback section.
+- None right now.
 
 ## Session log
 
 Newest first. One or two lines: what was done, and what's next.
+
+- 2026-12-01: Phase 7e done: README.md (what it is/isn't, requirements with Arch packages checked against `pacman -Si` and each tool's docs, fresh install, key tables generated from the live keymaps, customize recipes, monthly update + rollback from `:help vim.pack` "Revert plugin after an update", troubleshooting, credits). No hostnames, IPs or vault paths. Found while writing the install steps: without the Obsidian vault, startup errored (`Please specify a valid workspace`); obsidian is now skipped and the dashboard hides `o`/`s` when the vault folder is missing (checked in a worktree with a fake path). Phase 7 complete. Next: daily use; monthly update.
 
 - 2026-12-01: Phase 7d done: persistence.nvim (b20b2a7) behind `lua/plugins/sessions.lua` (`exists`/`restore`/`restore_last`). Saves on exit to `~/.local/state/nvim/sessions/` when a file is open; never auto-restores. Dashboard `l` (shown only when this folder has a session), `<leader>qs`, `<leader>ql`; which-key group `q` = session. `sessionoptions` = default minus blank and terminal. Checked in tmux: a vsplit saves and restores from `l` and from `<leader>ql` in /tmp; quitting from the dashboard doesn't overwrite. Found and fixed: `scripts/smoke file` saved a session for the repo on exit; smoke now ends with `noautocmd qall!`. Next: 7e (README).
 
